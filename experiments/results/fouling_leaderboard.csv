@@ -1,0 +1,7 @@
+machine,detector,alarm_batch,onset_batch,lead_batches,false_alarms_healthy,healthy_batches_scored,false_alarm_rate
+degrading,EWMA control chart,150.0,279.0,129.0,8,146,0.0547945205479452
+degrading,rolling z-score,155.0,279.0,124.0,10,146,0.0684931506849315
+degrading,Isolation Forest,158.0,279.0,121.0,12,146,0.0821917808219178
+serviced (kontrol),EWMA control chart,81.0,,,147,397,0.3702770780856423
+serviced (kontrol),rolling z-score,,,,30,397,0.07556675062972293
+serviced (kontrol),Isolation Forest,,,,3,397,0.007556675062972292

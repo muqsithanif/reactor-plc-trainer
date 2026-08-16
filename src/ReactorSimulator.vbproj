@@ -28,6 +28,7 @@
     <StartupObject>ReactorSimulator.Program</StartupObject>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="HeadlessRun.vb" />
     <Compile Include="HelpForm.vb" />
     <Compile Include="IoCategory.vb" />
     <Compile Include="IoPoint.vb" />

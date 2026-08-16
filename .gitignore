@@ -11,3 +11,6 @@ obj/
 *.pdb
 *.deps.json
 *.runtimeconfig.json
+
+# CSV mentah studi degradasi; dibuat ulang oleh --study
+experiments/data/*.csv

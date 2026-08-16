@@ -56,7 +56,19 @@ That last screenshot carries the teaching point. The simulator does not interven
 | **Heat-exchanger fouling** | Degrades the heat-transfer coefficient by up to 40 %, so the same valve opening delivers less duty over a shift |
 | **Agitator seal wear** | Adds drag, appearing in motor current before it appears anywhere else |
 
-Fouling and seal wear carry more weight than their size suggests. They ensure that two identical batches run a month apart behave differently, which textbook exercises omit.
+> ⚠️ **Fouling and seal wear never advance in the shipped application.** Both are computed from `BatchAge`, and no code path anywhere in the assembly increments it. The formulas are correct, the physics is wired to them, the health panel displays them, and the service button resets the counter, but the counter never moves. Verified against the original IL: the only `set_BatchAge` call is `ldc.i4.0` in the constructor.
+>
+> This is a defect in the application rather than a decompilation loss. The headless study mode added in `HeadlessRun.vb` owns the batch counter, which is what makes the degradation study below possible.
+
+With the counter driven, the two wear terms do what they were written to do: two identical batches run a month apart stop behaving identically, which textbook exercises omit.
+
+### Does the degradation show up downstream?
+
+Four hundred batches of this reactor were fed to the detectors from [`machine-health-monitor`](https://github.com/muqsithanif/machine-health-monitor), a separate project that had never seen this data. Fouling grew heat-up time by 51.5%, and all three detectors caught it more than 120 batches before the process left specification.
+
+The interesting part is the healthy control machine, where the EWMA control chart that wins the original study raised false alarms on 37% of batches while Isolation Forest raised them on 0.8%. Servicing on a fixed interval creates a sawtooth in wear, and a sawtooth is a small persistent shift repeated, which is exactly what EWMA is built to detect.
+
+Full write-up in [`experiments/README.md`](experiments/README.md), including the first version of the study whose design was wrong and what gave it away.
 
 ### Measurement is not truth
 
