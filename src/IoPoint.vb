@@ -35,7 +35,6 @@ Namespace ReactorSimulator
 		Public ReadOnly Property DirectionText As String
 			Get
 				Dim category As IoCategory = Me.Category
-				Dim DirectionText As String
 				If category <> IoCategory.AnalogIn AndAlso category <> IoCategory.DigitalIn Then
 					DirectionText = "PlcToSim"
 				Else
@@ -47,7 +46,6 @@ Namespace ReactorSimulator
 
 		Public ReadOnly Property CategoryText As String
 			Get
-				Dim CategoryText As String
 				Select Case Me.Category
 					Case IoCategory.AnalogIn
 						CategoryText = "AI"

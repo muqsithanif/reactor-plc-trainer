@@ -154,7 +154,6 @@ Namespace ReactorSimulator
 		End Sub
 
 		Private Function SensorEng(tag As String) As Double
-			Dim SensorEng As Double
 			If Operators.CompareString(tag, "TT_101", False) <> 0 Then
 				If Operators.CompareString(tag, "PT_102", False) <> 0 Then
 					If Operators.CompareString(tag, "LT_103", False) <> 0 Then
@@ -184,59 +183,37 @@ Namespace ReactorSimulator
 		End Function
 
 		Private Function DiBool(tag As String) As Boolean
-			Dim num As UInteger = <PrivateImplementationDetails>.ComputeStringHash(tag)
-			If num <= 3027127019UI Then
-				If num <= 1185170623UI Then
-					If num <> 1112215398UI Then
-						If num = 1185170623UI Then
-							If Operators.CompareString(tag, "TSH_101", False) = 0 Then
-								Return Me._model.Tsh_Temp
-							End If
-						End If
-					ElseIf Operators.CompareString(tag, "PSH_102", False) = 0 Then
-						Return Me._model.Psh_Pressure
-					End If
-				ElseIf num <> 2498358257UI Then
-					If num <> 2683174138UI Then
-						If num = 3027127019UI Then
-							If Operators.CompareString(tag, "ZSC_FV01", False) = 0 Then
-								Return Me._model.Ls_FeedA_Closed
-							End If
-						End If
-					ElseIf Operators.CompareString(tag, "ZSO_DV04", False) = 0 Then
-						Return Me._model.Ls_Drain_Open
-					End If
-				ElseIf Operators.CompareString(tag, "XR_Agit", False) = 0 Then
-					Return Me._model.Xr_Agit
-				End If
-			ElseIf num <= 3306270947UI Then
-				If num <> 3094237495UI Then
-					If num = 3306270947UI Then
-						If Operators.CompareString(tag, "ZSO_FV05", False) = 0 Then
-							Return Me._model.Ls_FeedB_Open
-						End If
-					End If
-				ElseIf Operators.CompareString(tag, "ZSC_FV05", False) = 0 Then
+			' Aslinya sebuah Select Case atas string. Compiler VB mengubahnya jadi
+			' tabel lompat berbasis hash memakai tipe sintetis
+			' <PrivateImplementationDetails>, yang bukan sintaks VB yang sah.
+			' Sepuluh pasangan di bawah diambil dari daun-daun pohon hash itu,
+			' urutannya mengikuti reactor_tags.txt.
+			Select Case tag
+				Case "ZSO_FV01"
+					Return Me._model.Ls_FeedA_Open
+				Case "ZSC_FV01"
+					Return Me._model.Ls_FeedA_Closed
+				Case "ZSO_FV05"
+					Return Me._model.Ls_FeedB_Open
+				Case "ZSC_FV05"
 					Return Me._model.Ls_FeedB_Closed
-				End If
-			ElseIf num <> 3373381423UI Then
-				If num <> 3572545326UI Then
-					If num = 3608780327UI Then
-						If Operators.CompareString(tag, "LSH_101", False) = 0 Then
-							Return Me._model.Lsh_Level
-						End If
-					End If
-				ElseIf Operators.CompareString(tag, "ZSC_DV04", False) = 0 Then
+				Case "ZSO_DV04"
+					Return Me._model.Ls_Drain_Open
+				Case "ZSC_DV04"
 					Return Me._model.Ls_Drain_Closed
-				End If
-			ElseIf Operators.CompareString(tag, "ZSO_FV01", False) = 0 Then
-				Return Me._model.Ls_FeedA_Open
-			End If
+				Case "XR_Agit"
+					Return Me._model.Xr_Agit
+				Case "LSH_101"
+					Return Me._model.Lsh_Level
+				Case "PSH_102"
+					Return Me._model.Psh_Pressure
+				Case "TSH_101"
+					Return Me._model.Tsh_Temp
+			End Select
 			Return False
 		End Function
 
 		Private Function DoBool(tag As String) As Boolean
-			Dim DoBool As Boolean
 			If Operators.CompareString(tag, "FV_01", False) <> 0 Then
 				If Operators.CompareString(tag, "FV_05", False) <> 0 Then
 					If Operators.CompareString(tag, "DV_04", False) <> 0 Then

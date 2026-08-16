@@ -47,7 +47,6 @@ Namespace ReactorSimulator
 
 		Public Shared Function EngToRaw(value As Double, emin As Double, emax As Double) As Integer
 			Dim flag As Boolean = emax <= emin
-			Dim EngToRaw As Integer
 			If flag Then
 				EngToRaw = 4000
 			Else

@@ -55,7 +55,6 @@ Namespace ReactorSimulator
 		End Property
 
 		Public Function Connect(varNames As String(), varIsBool As Boolean()) As Boolean
-			Dim Connect As Boolean
 			Try
 				Me._varNames = varNames
 				Me._varIsBool = varIsBool
@@ -94,7 +93,8 @@ Namespace ReactorSimulator
 			Dim flag As Boolean = Not Me._connected
 			If Not flag Then
 				Me._pollRunning = True
-				Me._pollThread = AddressOf Me.PollLoop
+				' Dekompiler membuang konstruksi New Thread dan menyisakan AddressOf saja.
+				Me._pollThread = New Thread(AddressOf Me.PollLoop)
 				Me._pollThread.Start()
 				Me.Log("Poll started, interval=" + Conversions.ToString(Me.PollIntervalMs) + "ms")
 			End If
@@ -354,7 +354,6 @@ Namespace ReactorSimulator
 
 		Private Function ParseValues(resp As Byte()) As Integer()
 			Dim flag As Boolean = resp Is Nothing OrElse resp.Length < 32
-			Dim ParseValues As Integer()
 			If flag Then
 				ParseValues = Nothing
 			Else
@@ -414,7 +413,7 @@ Namespace ReactorSimulator
 				dataLen = BitConverter.ToInt32(hdr, 12)
 				Dim flag As Boolean = dataLen < 0 OrElse dataLen > 65536
 				If flag Then
-					Exit For
+					Exit While
 				End If
 				data = Nothing
 				Dim flag2 As Boolean = dataLen > 0
@@ -473,7 +472,6 @@ Namespace ReactorSimulator
 			Dim hdr As Byte() = Me.ReadExact(16)
 			Dim dataLen As Integer = BitConverter.ToInt32(hdr, 12)
 			Dim flag As Boolean = dataLen <= 0
-			Dim ReadAckData As Byte()
 			If flag Then
 				ReadAckData = Nothing
 			Else
@@ -498,7 +496,6 @@ Namespace ReactorSimulator
 
 		Private Shared Function FullVarName(name As String) As String
 			Dim flag As Boolean = name.StartsWith("Application.", StringComparison.OrdinalIgnoreCase)
-			Dim FullVarName As String
 			If flag Then
 				FullVarName = name
 			Else
@@ -551,7 +548,6 @@ Namespace ReactorSimulator
 
 		Private Shared Function Hex4(b As Byte()) As String
 			Dim flag As Boolean = b Is Nothing OrElse b.Length < 4
-			Dim Hex4 As String
 			If flag Then
 				Hex4 = "????"
 			Else
@@ -563,7 +559,6 @@ Namespace ReactorSimulator
 		Private Shared Function PadTo4(b As Byte()) As Byte()
 			Dim r As Integer = b.Length Mod 4
 			Dim flag As Boolean = r = 0
-			Dim PadTo4 As Byte()
 			If flag Then
 				PadTo4 = b
 			Else

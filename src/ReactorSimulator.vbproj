@@ -2,12 +2,21 @@
   <PropertyGroup>
     <ProjectGuid>{DFB72036-3F14-4AFF-B182-B5EF42BB629F}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <RootNamespace>ReactorSimulator</RootNamespace>
+    <!-- Dikosongkan dengan sengaja. Setiap berkas source sudah mendeklarasikan
+         Namespace ReactorSimulator; membiarkan RootNamespace terisi membuat
+         compiler menumpuknya menjadi ReactorSimulator.ReactorSimulator,
+         sehingga MainForm dan Sub Main dicari di namespace yang salah
+         (BC30002, BC30420). -->
+    <RootNamespace></RootNamespace>
     <AssemblyName>ReactorSimulator</AssemblyName>
     <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
     <FileAlignment>512</FileAlignment>
-    <TargetFramework>net8.0</TargetFramework>
+    <!-- Dekompiler menulis "net8.0". PDB asli mencatat net8.0-windows, dan
+         WinForms menolak dibangun tanpa akhiran platform (NETSDK1136). -->
+    <TargetFramework>net8.0-windows</TargetFramework>
     <UseWindowsForms>True</UseWindowsForms>
+    <!-- Sesuai define pada build asli: _MyType="WindowsFormsWithCustomSubMain" -->
+    <MyType>WindowsFormsWithCustomSubMain</MyType>
     <NoWarn>41999,42016,42017,42018,42019,42020,42021,42022,42032,42036,42314</NoWarn>
   </PropertyGroup>
   <PropertyGroup>
@@ -31,9 +40,12 @@
     <Compile Include="MbStore.vb" />
     <Compile Include="MeSimGatewayEngine.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
-    <Compile Include="My\MyApplication.vb" />
-    <Compile Include="My\MyComputer.vb" />
-    <Compile Include="My\MyProject.vb" />
+    <!-- My\MyApplication.vb, My\MyComputer.vb dan My\MyProject.vb sengaja TIDAK
+         dikompilasi. Ketiganya dibangkitkan compiler VB, bukan ditulis orang;
+         dekompiler mengeluarkannya sebagai source sehingga bertabrakan dengan
+         versi yang dibangkitkan ulang (BC31052, BC36015). Berkasnya tetap
+         disimpan sebagai rujukan; MyType di PropertyGroup atas meminta
+         compiler membangkitkan yang benar. -->
     <Compile Include="PidCanvas.vb" />
     <Compile Include="Program.vb" />
     <Compile Include="ReactorMeLink.vb" />

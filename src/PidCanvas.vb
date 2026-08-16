@@ -154,8 +154,7 @@ Namespace ReactorSimulator
 		End Sub
 
 		Private Shared Function P(x As Single, y As Single) As PointF
-			Dim P As PointF = New PointF(x, y)
-			Return P
+			Return New PointF(x, y)
 		End Function
 
 		Private Sub Pipe(g As Graphics, active As Boolean, col As Color, pts As PointF())
@@ -426,7 +425,6 @@ Namespace ReactorSimulator
 
 		Private Shared Function LiquidCol(T As Single) As Color
 			Dim flag As Boolean = T > 75F
-			Dim LiquidCol As Color
 			If flag Then
 				LiquidCol = Color.FromArgb(220, 38, 38)
 			Else
@@ -446,7 +444,6 @@ Namespace ReactorSimulator
 		End Function
 
 		Private Function PhaseCol(ph As ReactorModel.BatchPhase) As Color
-			Dim PhaseCol As Color
 			Select Case ph
 				Case ReactorModel.BatchPhase.ChargingA
 					PhaseCol = Me.C_DIM

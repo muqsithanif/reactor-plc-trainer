@@ -138,7 +138,6 @@ Namespace ReactorSimulator
 			Get
 				Dim tot As Double = Me._nA + Me._nB + Me._nP
 				Dim flag As Boolean = tot < 0.001
-				Dim BatchProgressPct As Double
 				If flag Then
 					BatchProgressPct = 0.0
 				Else
@@ -150,7 +149,6 @@ Namespace ReactorSimulator
 
 		Public ReadOnly Property PhaseName As String
 			Get
-				Dim PhaseName As String
 				Select Case Me.CurrentPhase
 					Case ReactorModel.BatchPhase.ChargingA
 						PhaseName = "CHARGING-A"
@@ -367,8 +365,7 @@ Namespace ReactorSimulator
 			Me._T = ReactorModel.Clamp(Me._T + qNet / Cth * dt, 15.0, 135.0)
 			Dim dTp As Double = Math.Max(0.0, Me._T - 25.0)
 			Dim pTarget As Double = 1.0 + 0.02 * dTp + 0.0008 * dTp * dTp + 0.15 * cP
-			ptr = Me._P
-			Me._P = ptr + (pTarget - Me._P) * Math.Min(1.0, dt / 0.6)
+			Me._P += (pTarget - Me._P) * Math.Min(1.0, dt / 0.6)
 			Dim flag8 As Boolean = Me._P > 5.5
 			If flag8 Then
 				Me._P = 5.5
@@ -386,19 +383,16 @@ Namespace ReactorSimulator
 				End If
 				phTarget = ReactorModel.Clamp(7.0 - 8.0 * netAcid, 3.0, 11.0)
 			End If
-			ptr = Me._phv
-			Me._phv = ptr + (phTarget - Me._phv) * Math.Min(1.0, dt / 3.0)
+			Me._phv += (phTarget - Me._phv) * Math.Min(1.0, dt / 3.0)
 			Me._phv = ReactorModel.Clamp(Me._phv, 3.0, 11.0)
 			Dim doSat As Double = ReactorModel.Clamp(100.0 - 0.6 * (Me._T - 25.0), 0.0, 100.0)
 			Dim rpmNorm As Double = Me.Rpm / 300.0
 			Dim kLa As Double = 0.45 * (0.3 + 0.7 * rpmNorm)
 			Dim consume As Double = 28.0 * rate * V
-			ptr = Me._DO
-			Me._DO = ptr + (kLa * (doSat - Me._DO) - consume) * dt
+			Me._DO += (kLa * (doSat - Me._DO) - consume) * dt
 			Dim flag11 As Boolean = Me.ActiveAnomaly = ReactorModel.AnomalyMode.AgitatorStuck
 			If flag11 Then
-				ptr = Me._DO
-				Me._DO = ptr - 4.0 * dt
+				Me._DO -= 4.0 * dt
 			End If
 			Me._DO = ReactorModel.Clamp(Me._DO, 0.0, 100.0)
 			Dim seal As Double = Me.SealWear
@@ -415,8 +409,7 @@ Namespace ReactorSimulator
 			If flag13 Then
 				iTarget += 8.0
 			End If
-			ptr = Me._I
-			Me._I = ptr + (iTarget - Me._I) * Math.Min(1.0, dt / 0.5)
+			Me._I += (iTarget - Me._I) * Math.Min(1.0, dt / 0.5)
 			Me._I = ReactorModel.Clamp(Me._I, 0.0, 30.0)
 			Dim a As Double = Math.Min(1.0, dt / 0.8)
 			Me.Temperature = ReactorModel.Clamp(ReactorModel.Lerp(Me.Temperature, Me._T, a) + Me.Gauss(0.25), 18.0, 130.0)
@@ -550,7 +543,6 @@ Namespace ReactorSimulator
 		Private Shared Function ValveFlow(pos As Double) As Double
 			Dim x As Double = ReactorModel.Clamp(pos, 0.0, 1.0)
 			Dim flag As Boolean = x <= 0.0
-			Dim ValveFlow As Double
 			If flag Then
 				ValveFlow = 0.0
 			Else
@@ -561,7 +553,6 @@ Namespace ReactorSimulator
 
 		Private Shared Function MoveToward(cur As Double, target As Double, maxStep As Double) As Double
 			Dim flag As Boolean = cur < target
-			Dim MoveToward As Double
 			If flag Then
 				MoveToward = Math.Min(target, cur + maxStep)
 			Else

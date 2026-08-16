@@ -1,20 +1,33 @@
 # About this source
 
-**Read this before judging the code style, and before trying to build it.**
+**Read this before judging the code style.**
 
-The original project folder was lost. What survived was a Debug build — `ReactorSimulator.dll`, its `.pdb`, and the runtime config. The code in this directory was **recovered from that build by decompilation**, not restored from a backup.
+The original project folder was lost. What survived was a Debug build: `ReactorSimulator.dll`, its `.pdb`, and the runtime config. The code in this directory was recovered from that build by decompilation, not restored from a backup.
 
-That makes it faithful in logic and useful to read, but it is **not the text that was originally written**.
+It is faithful in logic and useful to read. It is not the text that was originally written.
+
+## Build status
+
+**It compiles, and the resulting application runs.**
+
+```
+dotnet build src/ReactorSimulator.vbproj -c Release
+Build succeeded. 9 Warning(s) 0 Error(s)
+```
+
+Verified on .NET SDK 8.0.424. The rebuilt binary launches, renders the P&ID identically to the original, and runs its physics loop: the trend strip fills over 25 seconds and dissolved oxygen relaxes from 97% to 100%, which is what `doSat = 100 − 0.6·(T − 25)` gives at 25 °C.
+
+Getting there took four rounds and exposed ten more decompiler defects that a source-level scan had missed. The compiler found every one of them.
 
 ## What was done
 
-- Decompiled with [dnSpyEx](https://github.com/dnSpyEx/dnSpy) 6.6.0, targeting **Visual Basic** — the language the project was actually written in.
-- The portable PDB shipped alongside the assembly, so local variable names survived. Without it, everything would read `V_0`, `V_1`, `V_2`.
-- 734 lines of `' Token: 0x…` / `' RVA: …` decompiler annotations were stripped.
+- Decompiled with [dnSpyEx](https://github.com/dnSpyEx/dnSpy) 6.6.0, targeting **Visual Basic**, the language the project was written in.
+- The portable PDB shipped alongside the assembly, so local variable names survived. Without it, every local would read `V_0`, `V_1`, `V_2`.
+- 734 lines of `' Token: 0x…` and `' RVA: …` annotations stripped.
 
 ## What is missing, permanently
 
-**Every comment.** Comments are not stored in a compiled assembly. Whatever reasoning the original author wrote down is gone, and no tool can bring it back.
+**Every comment.** A compiled assembly does not store them. Whatever reasoning the original author wrote down is gone, and no tool recovers it.
 
 **Original statement structure.** The compiler rewrote it and the decompiler rewrote it again. Where the original probably read `If temp > limit Then`, this reads:
 
@@ -23,48 +36,68 @@ Dim flag7 As Boolean = Me.ActiveAnomaly = ReactorModel.AnomalyMode.Runaway
 If flag7 Then
 ```
 
-Those `flag2`, `flag7`, `flag14` names were invented by the decompiler. They were not in the source.
+The names `flag2`, `flag7`, `flag14` were invented by the decompiler.
 
-**Original file layout.** The PDB names eight source files; the decompiler emitted fourteen, splitting out nested types into files of their own.
+**Original file layout.** The PDB names eight source files; the decompiler emitted fourteen, splitting nested types into files of their own.
 
-## Known defects in the recovered text
+---
 
-These were found by scanning the output and checking the disputed ones against the IL. They are listed rather than quietly patched, because each one is a claim that deserves to be checkable.
+## Defects found and fixed
 
-### Fixed — verified against IL
+Thirteen classes in total. Three were caught by scanning the text, ten by the compiler.
 
-**`ReactorModel.vb`, trend ring buffer.** The decompiler emitted:
+### Verified against the IL
+
+**Operator precedence in the trend ring buffer.** The decompiler emitted:
 
 ```vb
 Me.TrendHead = Me.TrendHead + 1 Mod 300
 ```
 
-In VB, `Mod` binds tighter than `+`, so that means `TrendHead + (1 Mod 300)`, i.e. `TrendHead + 1` — the index never wraps, and a 300-element array is overrun after 300 ticks. The original IL is `add.ovf` followed by `rem`, which is `(TrendHead + 1) Mod 300`.
+In VB, `Mod` binds tighter than `+`, making that `TrendHead + (1 Mod 300)`, which is `TrendHead + 1`. The index never wraps and a 300-element array is overrun after 300 ticks. The original IL is `add.ovf` followed by `rem`, which is `(TrendHead + 1) Mod 300`.
 
-**The parentheses were in the original source. The decompiler dropped them.** Restored, with a comment.
+**The parentheses were in the original source and the decompiler dropped them.** The shipped application does not have this bug.
 
-This one matters beyond itself: it is proof that decompiler output cannot be trusted as-is, and that the running application does not have this bug.
+This one matters beyond itself. It is proof that decompiler output cannot be trusted as written.
 
-### Fixed — meaning-preserving rewrites
+### Found by scanning the source
 
-**`__ByRef(Of T)` pseudo-syntax.** 6 sites across 4 files. Not VB at all — it is how dnSpy renders a compound assignment to a field. `Me._nA` in `ReactorModel`, the sequence counter in `MeSimGatewayEngine`, the cycle and error counters in `ReactorMeLink`, and three bubble fields in `PidCanvas` collapse to ordinary `+=` / `-=`.
+| Sites | Defect | Fix |
+|---:|---|---|
+| 6 | `__ByRef(Of T)` pseudo-syntax, which is not VB. dnSpy renders a compound assignment to a field this way | Restored to `+=` / `-=` |
+| 11 | Compiler-generated lambda caching (`_Closure$__.$I21-2`). `$` is not a legal VB identifier character | Collapsed back to inline lambdas |
 
-The `PidCanvas` case needed a check before it was safe: the decompiler introduced local copies (`bubble`, `bubble2`, `bubble3`) of the object being mutated. `Bubble` is declared `Class`, so those copies are aliases and the rewrite holds. Had it been `Structure`, they would have been copies and removing them would have silently changed behaviour.
+The `PidCanvas` case needed a check first. The decompiler introduced local copies (`bubble`, `bubble2`, `bubble3`) of the object being mutated. `Bubble` is declared `Class`, so those copies alias the same instance and the rewrite holds. Had it been `Structure`, removing them would have silently changed behaviour.
 
-**Compiler-generated lambda caching.** 11 sites across 3 files, all the same shape: a static field holding a cached `EventHandler`, populated on first use. `$` is not a legal VB identifier character, so it could never have been written this way. Writing the lambda inline restores it.
+### Found by the compiler
 
-There is a small confirmation that this rewrite is right. In each of the three forms, the header close button has a `MouseEnter` and a `MouseLeave` handler side by side. `MouseEnter` captures `Me.C_ERR`, so the compiler could not cache it and the decompiler left it as a plain inline lambda. `MouseLeave` uses a literal colour, so it *was* cached and came back as the twelve-line block. After the rewrite the two read identically — which is obviously how they were written.
+| Sites | Defect | Error |
+|---:|---|---|
+| 1 | `TargetFramework` written as `net8.0`; the PDB records `net8.0-windows`, and WinForms requires the platform suffix | NETSDK1136 |
+| 1 | `RootNamespace` left set while every source file declares `Namespace ReactorSimulator`, so the compiler nested it twice into `ReactorSimulator.ReactorSimulator` | BC30002, BC30420 |
+| 1 | A string `Select Case` emitted as `<PrivateImplementationDetails>.ComputeStringHash` plus a nested binary search over hash values | BC31151 and 5 more |
+| 1 | `$VB$Local_connected`, a compiler-generated local for a lambda capture | BC30203, BC30037 |
+| 1 | `<DesignerGenerated()>` copied onto both halves of a partial class | BC30663 |
+| 4 | `NotInheritable Module`. VB modules are sealed implicitly; this is how the decompiler reads the sealed flag on the IL | BC31052 |
+| 3 files | The `My` namespace emitted as source. The VB compiler generates it, so the decompiled copy collides with the generated one | BC36015 |
+| 19 | VB's implicit function return variable declared as an explicit local (`Dim ParseValues As Integer()` inside `Function ParseValues`) | BC30290 |
+| 1 | `Exit For` inside a `While` block, left over from the decompiler's `GoTo Block_4` reconstruction | BC30096 |
+| 1 | `Me._pollThread = AddressOf Me.PollLoop`, with the `New Thread(...)` construction dropped | BC30581 |
 
-## Build status
+The string `Select Case` deserves a note. The VB compiler turns a switch over string literals into a hash-based jump table, and the decompiler reproduced the jump table rather than the switch. Reading it back meant walking the binary search tree and collecting the ten leaves. The recovered tag order matches `docs/reactor_tags.txt` exactly, which is a reasonable sign the original ordering was preserved.
 
-**Not verified to compile.** There is no .NET 8 SDK on the machine this recovery was done on — only the runtime — so no build was attempted. Claiming it builds without having built it would be worth less than saying nothing.
+### One defect introduced during recovery
 
-No known artefacts remain: a scan for `__ByRef` and `_Closure$__` comes back clean. That is a weaker statement than "it builds", and it is deliberately the only one being made.
+Removing the `__ByRef` block in `ReactorModel` deleted a `Dim ptr` declaration that five later statements still used. The compiler caught it (BC30451, six sites) and the fix was the same compound-assignment rewrite applied to those statements.
 
-The shipped binary runs correctly; that is a separate fact, and the screenshots in this repository were taken from it.
+Worth recording, because it is the exact failure mode this document warns about: a meaning-preserving rewrite that reaches further than intended.
+
+## The `My` folder
+
+`My/MyApplication.vb`, `My/MyComputer.vb`, and `My/MyProject.vb` are present and excluded from compilation. The VB compiler generates them, and `MyType=WindowsFormsWithCustomSubMain` in the project file asks it to generate the same ones the original build used. They are kept as a record of what the decompiler produced.
 
 ## What to do with this
 
-Treat it as a readable, accurate record of what the application does — good enough to study the process model, the scaling arithmetic, or the gateway protocol, and good enough to continue development from after the two artefact classes above are cleaned up.
+Treat it as an accurate record of what the application does, and as a working base to continue development from. It compiles, it runs, and it behaves like the original.
 
 Do not treat it as the author's code style. That was lost with the comments.

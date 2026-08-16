@@ -9,7 +9,9 @@ Imports System.Windows.Forms
 Imports Microsoft.VisualBasic.CompilerServices
 
 Namespace ReactorSimulator
-	<DesignerGenerated()>
+	' Atribut <DesignerGenerated()> hidup di MainForm.Designer.vb. Dekompiler
+	' menyalinnya ke kedua bagian partial class, dan VB menolak atribut yang
+	' sama diterapkan dua kali (BC30663).
 	Public Partial Class MainForm
 		Inherits Form
 
@@ -274,8 +276,10 @@ Namespace ReactorSimulator
 			Dim isHandleCreated As Boolean = MyBase.IsHandleCreated
 			If isHandleCreated Then
 				MyBase.BeginInvoke(Sub()
-					Dim $VB$Local_connected As Boolean = connected
-					If $VB$Local_connected Then
+					' Dekompiler memunculkan variabel lokal bikinan compiler
+					' ($VB$Local_connected) untuk tangkapan lambda. Tanda $ tidak sah
+					' sebagai pengenal VB; parameter aslinya dipakai langsung.
+					If connected Then
 						Me._lblConn.Text = "● Connected"
 						Me._lblConn.ForeColor = Me.C_GREEN
 						Me._lblStatus.Text = "● ONLINE (PLC)"
@@ -438,7 +442,6 @@ Namespace ReactorSimulator
 
 		Private Function HealthColor(pct As Double) As Color
 			Dim flag As Boolean = pct > 0.7
-			Dim HealthColor As Color
 			If flag Then
 				HealthColor = Me.C_GREEN
 			Else

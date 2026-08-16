@@ -194,7 +194,13 @@ VB.NET on .NET 8, WinForms, with no third-party dependencies. The P&ID, the tren
 | `HelpForm.vb` | The 12-chapter course |
 | `TagTableForm.vb` | Live tag table with raw and engineering values side by side |
 
-> ⚠️ **The original project folder was lost.** This source was recovered from the compiled assembly by decompilation. It is faithful in logic and readable, the comments are gone, and it needs cleanup before it will build. [`src/RECOVERY.md`](src/RECOVERY.md) records what was done, what is missing, and one bug the decompiler introduced.
+> **The original project folder was lost.** This source was recovered from the compiled assembly by decompilation. It builds and the resulting application runs:
+>
+> ```bash
+> dotnet build src/ReactorSimulator.vbproj -c Release
+> ```
+>
+> Reaching that took four rounds and exposed thirteen classes of decompiler defect, three found by scanning the text and ten by the compiler. [`src/RECOVERY.md`](src/RECOVERY.md) lists all of them, including one where the decompiler dropped a pair of parentheses and introduced a buffer overrun that the shipped application does not have. The comments are gone permanently, because a compiled assembly does not store them.
 
 ---
 
