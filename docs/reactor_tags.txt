@@ -1,0 +1,50 @@
+============================================================================================
+ CSTR BATCH REACTOR — TAG LIST (referensi pembuatan program PLC)
+ Generated  : 2026-08-16 14:18:28
+ Skala AI/AO: raw 4000 (0%) .. 20000 (100%)
+ Koneksi    : CODESYS Gateway  →  Application.GVL.<Tag>
+============================================================================================
+
+--------------------------------------------------------------------------------------------
+ AI — ANALOG INPUT   (Simulator -> PLC, INT 4000-20000)
+--------------------------------------------------------------------------------------------
+ No  Tag        ME Variable                   Type  Range             Unit  Description
+ 1   TT_101     Application.GVL.TT_101        INT   0 .. 150          degC  Temperature
+ 2   PT_102     Application.GVL.PT_102        INT   0 .. 6            bar   Pressure
+ 3   LT_103     Application.GVL.LT_103        INT   0 .. 100          %     Level
+ 4   AT_pH      Application.GVL.AT_pH         INT   0 .. 14           pH    pH Analyzer
+ 5   AT_DO      Application.GVL.AT_DO         INT   0 .. 100          %     Dissolved Oxygen
+ 6   IT_Agit    Application.GVL.IT_Agit       INT   0 .. 30           A     Agitator Current
+
+--------------------------------------------------------------------------------------------
+ AO — ANALOG OUTPUT  (PLC -> Simulator, INT 4000-20000)
+--------------------------------------------------------------------------------------------
+ No  Tag        ME Variable                   Type  Range             Unit  Description
+ 1   TCV_02     Application.GVL.TCV_02        INT   0 .. 100          %     Steam CV Opening
+ 2   TCV_03     Application.GVL.TCV_03        INT   0 .. 100          %     Cooling CV Opening
+ 3   AO_Agit    Application.GVL.AO_Agit       INT   0 .. 300          rpm   Agitator Speed
+
+--------------------------------------------------------------------------------------------
+ DI — DIGITAL INPUT  (Simulator -> PLC, BOOL)
+--------------------------------------------------------------------------------------------
+ No  Tag        ME Variable                   Type  Description
+ 1   ZSO_FV01   Application.GVL.ZSO_FV01      BOOL  FV_01 Open LS
+ 2   ZSC_FV01   Application.GVL.ZSC_FV01      BOOL  FV_01 Close LS
+ 3   ZSO_FV05   Application.GVL.ZSO_FV05      BOOL  FV_05 Open LS
+ 4   ZSC_FV05   Application.GVL.ZSC_FV05      BOOL  FV_05 Close LS
+ 5   ZSO_DV04   Application.GVL.ZSO_DV04      BOOL  DV_04 Open LS
+ 6   ZSC_DV04   Application.GVL.ZSC_DV04      BOOL  DV_04 Close LS
+ 7   XR_Agit    Application.GVL.XR_Agit       BOOL  Agitator Running
+ 8   LSH_101    Application.GVL.LSH_101       BOOL  Level High Switch
+ 9   PSH_102    Application.GVL.PSH_102       BOOL  Pressure High Switch
+ 10  TSH_101    Application.GVL.TSH_101       BOOL  Temp High Switch
+
+--------------------------------------------------------------------------------------------
+ DO — DIGITAL OUTPUT (PLC -> Simulator, BOOL)
+--------------------------------------------------------------------------------------------
+ No  Tag        ME Variable                   Type  Description
+ 1   FV_01      Application.GVL.FV_01         BOOL  Feed A Command
+ 2   FV_05      Application.GVL.FV_05         BOOL  Feed B Command
+ 3   DV_04      Application.GVL.DV_04         BOOL  Drain Command
+ 4   M_Agit     Application.GVL.M_Agit        BOOL  Agitator Command
+

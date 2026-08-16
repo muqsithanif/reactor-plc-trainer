@@ -1,0 +1,52 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <ProjectGuid>{DFB72036-3F14-4AFF-B182-B5EF42BB629F}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>ReactorSimulator</RootNamespace>
+    <AssemblyName>ReactorSimulator</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <FileAlignment>512</FileAlignment>
+    <TargetFramework>net8.0</TargetFramework>
+    <UseWindowsForms>True</UseWindowsForms>
+    <NoWarn>41999,42016,42017,42018,42019,42020,42021,42022,42032,42036,42314</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup>
+    <EnableDefaultItems>False</EnableDefaultItems>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>ReactorSimulator.ico</ApplicationIcon>
+    <StartupObject>ReactorSimulator.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="HelpForm.vb" />
+    <Compile Include="IoCategory.vb" />
+    <Compile Include="IoPoint.vb" />
+    <Compile Include="MainForm.Designer.vb">
+      <DependentUpon>MainForm.vb</DependentUpon>
+    </Compile>
+    <Compile Include="MainForm.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MbStore.vb" />
+    <Compile Include="MeSimGatewayEngine.vb" />
+    <Compile Include="My Project\AssemblyInfo.vb" />
+    <Compile Include="My\MyApplication.vb" />
+    <Compile Include="My\MyComputer.vb" />
+    <Compile Include="My\MyProject.vb" />
+    <Compile Include="PidCanvas.vb" />
+    <Compile Include="Program.vb" />
+    <Compile Include="ReactorMeLink.vb" />
+    <Compile Include="ReactorModel.vb" />
+    <Compile Include="ReactorRegisterMap.vb" />
+    <Compile Include="TagTableForm.vb" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="MainForm.resx">
+      <DependentUpon>MainForm.vb</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.manifest" />
+  </ItemGroup>
+</Project>
