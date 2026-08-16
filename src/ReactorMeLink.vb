@@ -132,15 +132,13 @@ Namespace ReactorSimulator
 				While Me._running
 					Try
 						Me.ExchangeOnce()
-						Dim ptr As __ByRef(Of Long) = Me.CycleCount
-						Me.CycleCount = ptr + 1L
+						Me.CycleCount += 1L
 						Dim cycleDoneEvent As ReactorMeLink.CycleDoneEventHandler = Me.CycleDoneEvent
 						If cycleDoneEvent IsNot Nothing Then
 							cycleDoneEvent()
 						End If
 					Catch ex As Exception
-						Dim ptr As __ByRef(Of Long) = Me.ErrorCount
-						Me.ErrorCount = ptr + 1L
+						Me.ErrorCount += 1L
 						Me.Log("Cycle error: " + ex.Message)
 						Me._running = False
 						Me.SetConnected(False)

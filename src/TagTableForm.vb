@@ -58,18 +58,9 @@ Namespace ReactorSimulator
 			AddHandler btnClose.MouseEnter, Sub(s As Object, e As EventArgs)
 				CType(s, Button).BackColor = Me.C_ERR
 			End Sub
-			Dim control As Control = btnClose
-			Dim eventHandler As EventHandler
-			If TagTableForm._Closure$__.$I22-2 IsNot Nothing Then
-				eventHandler = TagTableForm._Closure$__.$I22-2
-			Else
-				Dim eventHandler2 As EventHandler = Sub(s As Object, e As EventArgs)
-					CType(s, Button).BackColor = Color.FromArgb(6, 8, 16)
-				End Sub
-				eventHandler = eventHandler2
-				TagTableForm._Closure$__.$I22-2 = eventHandler2
-			End If
-			AddHandler control.MouseLeave, eventHandler
+			AddHandler btnClose.MouseLeave, Sub(s As Object, e As EventArgs)
+				CType(s, Button).BackColor = Color.FromArgb(6, 8, 16)
+			End Sub
 			pnlHdr.Controls.AddRange(New Control() { lblTitle, Me._lblConn, btnClose })
 			AddHandler pnlHdr.MouseDown, AddressOf Me.BeginDrag
 			AddHandler lblTitle.MouseDown, AddressOf Me.BeginDrag

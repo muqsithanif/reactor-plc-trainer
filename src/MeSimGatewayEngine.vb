@@ -386,8 +386,7 @@ Namespace ReactorSimulator
 			pkt(6) = t3
 			pkt(7) = t4
 			Dim s As UInteger = Me._seq
-			Dim ptr As __ByRef(Of UInteger) = Me._seq
-			Me._seq = ptr + 1UI
+			Me._seq += 1UI
 			pkt(8) = CByte((CULng(s) And 255UL))
 			pkt(9) = CByte((CULng((s >> 8)) And 255UL))
 			pkt(10) = CByte((CULng((s >> 16)) And 255UL))

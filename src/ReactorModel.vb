@@ -323,22 +323,14 @@ Namespace ReactorSimulator
 			If flag5 Then
 				reacted = 0.0
 			End If
-			Dim ptr As __ByRef(Of Double) = Me._nA
-			Me._nA = ptr - reacted
-			ptr = Me._nB
-			Me._nB = ptr - reacted
-			ptr = Me._nP
-			Me._nP = ptr + reacted
-			ptr = Me._nA
-			Me._nA = ptr + qA * 1.0 * dt
-			ptr = Me._nB
-			Me._nB = ptr + qB * 1.0 * dt
-			ptr = Me._nA
-			Me._nA = ptr - cA * qD * dt
-			ptr = Me._nB
-			Me._nB = ptr - cB * qD * dt
-			ptr = Me._nP
-			Me._nP = ptr - Me._nP / V * qD * dt
+			Me._nA -= reacted
+			Me._nB -= reacted
+			Me._nP += reacted
+			Me._nA += qA * 1.0 * dt
+			Me._nB += qB * 1.0 * dt
+			Me._nA -= cA * qD * dt
+			Me._nB -= cB * qD * dt
+			Me._nP -= Me._nP / V * qD * dt
 			Me._nA = Math.Max(0.0, Me._nA)
 			Me._nB = Math.Max(0.0, Me._nB)
 			Me._nP = Math.Max(0.0, Me._nP)

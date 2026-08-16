@@ -71,15 +71,9 @@ Namespace ReactorSimulator
 					If flag3 Then
 						b.Active = False
 					Else
-						Dim bubble As PidCanvas.Bubble = b
-						Dim ptr As __ByRef(Of Integer) = bubble.Life
-						bubble.Life = ptr + 1
-						Dim bubble2 As PidCanvas.Bubble = b
-						Dim ptr2 As __ByRef(Of Single) = bubble2.X
-						bubble2.X = ptr2 + (b.VX + CSng(((Me._rng.NextDouble() - 0.5) * 0.06)))
-						Dim bubble3 As PidCanvas.Bubble = b
-						ptr2 = bubble3.Y
-						bubble3.Y = ptr2 + b.VY
+						b.Life += 1
+						b.X += b.VX + CSng(((Me._rng.NextDouble() - 0.5) * 0.06))
+						b.Y += b.VY
 						Dim flag4 As Boolean = b.Life >= b.MaxLife OrElse b.Y < liqTop + 2F
 						If flag4 Then
 							b.Active = False

@@ -45,16 +45,21 @@ In VB, `Mod` binds tighter than `+`, so that means `TrendHead + (1 Mod 300)`, i.
 
 This one matters beyond itself: it is proof that decompiler output cannot be trusted as-is, and that the running application does not have this bug.
 
-### Not fixed — will not compile as written
+### Fixed — meaning-preserving rewrites
 
-| Where | What | Why it is left alone |
-|---|---|---|
-| 4 files, 6 sites | `Dim ptr As __ByRef(Of Double) = Me._nA` | `__ByRef(Of T)` is not VB syntax. It is how dnSpy renders a compound assignment to a field (`Me._nA -= x`). Mechanical to fix, but each site should be checked against its IL rather than pattern-replaced |
-| 3 files, 11 sites | `HelpForm._Closure$__.$I21-2` | Compiler-generated lambda caching. `$` is not legal in a VB identifier. These collapse back to ordinary inline lambdas |
+**`__ByRef(Of T)` pseudo-syntax.** 6 sites across 4 files. Not VB at all — it is how dnSpy renders a compound assignment to a field. `Me._nA` in `ReactorModel`, the sequence counter in `MeSimGatewayEngine`, the cycle and error counters in `ReactorMeLink`, and three bubble fields in `PidCanvas` collapse to ordinary `+=` / `-=`.
+
+The `PidCanvas` case needed a check before it was safe: the decompiler introduced local copies (`bubble`, `bubble2`, `bubble3`) of the object being mutated. `Bubble` is declared `Class`, so those copies are aliases and the rewrite holds. Had it been `Structure`, they would have been copies and removing them would have silently changed behaviour.
+
+**Compiler-generated lambda caching.** 11 sites across 3 files, all the same shape: a static field holding a cached `EventHandler`, populated on first use. `$` is not a legal VB identifier character, so it could never have been written this way. Writing the lambda inline restores it.
+
+There is a small confirmation that this rewrite is right. In each of the three forms, the header close button has a `MouseEnter` and a `MouseLeave` handler side by side. `MouseEnter` captures `Me.C_ERR`, so the compiler could not cache it and the decompiler left it as a plain inline lambda. `MouseLeave` uses a literal colour, so it *was* cached and came back as the twelve-line block. After the rewrite the two read identically — which is obviously how they were written.
 
 ## Build status
 
 **Not verified to compile.** There is no .NET 8 SDK on the machine this recovery was done on — only the runtime — so no build was attempted. Claiming it builds without having built it would be worth less than saying nothing.
+
+No known artefacts remain: a scan for `__ByRef` and `_Closure$__` comes back clean. That is a weaker statement than "it builds", and it is deliberately the only one being made.
 
 The shipped binary runs correctly; that is a separate fact, and the screenshots in this repository were taken from it.
 
