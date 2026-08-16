@@ -110,6 +110,8 @@ Two details give away that this was debugged against a real gateway rather than 
 
 That second bug is nasty precisely because it does not crash. It just quietly serves stale data.
 
+The wire format — framing, the session handshake, the subscription layout, and both desynchronisation defences — is written up byte by byte in **[`docs/CODESYS_GATEWAY_PROTOCOL.md`](docs/CODESYS_GATEWAY_PROTOCOL.md)**, including which constants are understood and which are simply values that were found to work.
+
 Talking to the gateway directly is the harder path, and it is the right one for teaching: the student runs Machine Expert in simulation mode and needs no PLC hardware, no fieldbus, no licence beyond the IDE, and no configuration step that can silently go wrong.
 
 ---
@@ -199,6 +201,7 @@ VB.NET on .NET 8, WinForms, **no third-party dependencies at all** — the P&ID,
 ## Documentation
 
 - [`docs/PANDUAN_PLC_PEMULA.md`](docs/PANDUAN_PLC_PEMULA.md) — the complete 12-chapter course, in Indonesian
+- [`docs/CODESYS_GATEWAY_PROTOCOL.md`](docs/CODESYS_GATEWAY_PROTOCOL.md) — the wire protocol, byte by byte
 - [`docs/reactor_tags.txt`](docs/reactor_tags.txt) — the tag list, exported by the application
 - [`src/RECOVERY.md`](src/RECOVERY.md) — how the source was recovered, and what that costs
 
