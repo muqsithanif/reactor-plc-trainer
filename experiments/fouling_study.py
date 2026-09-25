@@ -22,6 +22,7 @@ process has no meaningful fixed sampling interval.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -29,7 +30,8 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-MHM = Path(r"D:\02_Proyek_Dev\machine-health-monitor")
+# machine-health-monitor, cloned next to this repository unless MHM_PATH says otherwise.
+MHM = Path(os.environ.get("MHM_PATH", HERE.parents[1] / "machine-health-monitor"))
 sys.path.insert(0, str(MHM))
 
 from mhm.detectors import (  # noqa: E402
@@ -40,17 +42,17 @@ from mhm.detectors import (  # noqa: E402
 )
 from mhm.evaluate import _first_sustained, threshold_from_healthy  # noqa: E402
 
-TRAIN_FRACTION = 0.20      # batch komisioning
-CONSECUTIVE = 6            # sama seperti studi aslinya
-OUT_OF_SPEC = 1.20         # +20 % atas garis dasar = dianggap keluar spesifikasi
+TRAIN_FRACTION = 0.20      # commissioning batches
+CONSECUTIVE = 6            # same as the original study
+OUT_OF_SPEC = 1.20         # +20% over baseline counts as out of spec
 
 
 def per_batch(df: pd.DataFrame) -> pd.DataFrame:
-    """Ringkas tiap batch jadi satu baris.
+    """Summarise each batch as one row.
 
-    Yang diamati adalah hal-hal yang dilihat operator pabrik: berapa lama
-    memanaskan, berapa lama mendinginkan, dan berapa arus yang ditarik
-    pengaduk. Tidak satupun membaca nilai keausan secara langsung.
+    The observations are what a plant operator sees: how long heating takes,
+    how long cooling takes, and how much current the agitator draws. None of
+    them reads the wear value directly.
     """
     rows = []
     for batch, g in df.groupby("batch", sort=True):
@@ -66,7 +68,7 @@ def per_batch(df: pd.DataFrame) -> pd.DataFrame:
             "mean_current": float(holding["agit_current_a"].mean()) if len(holding) else np.nan,
             "peak_temp": float(g["temp_c"].max()),
             "peak_press": float(g["press_bar"].max()),
-            # kebenaran dasar, hanya untuk penilaian
+            # ground truth, used only for scoring
             "fouling_wear": float(g["fouling_wear"].iloc[-1]),
             "seal_wear": float(g["seal_wear"].iloc[-1]),
         })
@@ -74,7 +76,7 @@ def per_batch(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def features_of(summary: pd.DataFrame) -> pd.DataFrame:
-    """Kolom yang dilihat detektor. Nilai keausan sengaja tidak ikut."""
+    """Columns the detectors see. The wear values are deliberately left out."""
     f = summary[["heat_seconds", "cool_seconds", "batch_seconds", "mean_current"]].copy()
     w = 12
     minp = max(4, w // 3)
@@ -85,11 +87,11 @@ def features_of(summary: pd.DataFrame) -> pd.DataFrame:
 
 
 def onset_batch(summary: pd.DataFrame, train_n: int) -> int | None:
-    """Batch pertama saat pemanasan keluar spesifikasi, ditahan enam batch.
+    """First batch where heat-up stays out of spec for six batches.
 
-    Definisi ini operasional, bukan diambil dari nilai keausan: perencana
-    perawatan tidak bisa membaca ketebalan kerak, dia hanya melihat batch
-    yang makin lama.
+    The definition is operational rather than taken from the wear value: a
+    maintenance planner cannot measure scale thickness, only batches that
+    keep getting slower.
     """
     baseline = summary["heat_seconds"].iloc[:train_n].mean()
     over = (summary["heat_seconds"] > baseline * OUT_OF_SPEC).to_numpy()
@@ -98,13 +100,13 @@ def onset_batch(summary: pd.DataFrame, train_n: int) -> int | None:
 
 
 def run_one(name: str, csv: Path, healthy_until: int | None) -> list[dict]:
-    """`healthy_until` adalah batch terakhir sebelum servis dihentikan.
+    """`healthy_until` is the last batch before servicing stops.
 
-    Alarm apa pun sebelum batas itu adalah alarm palsu, karena mesinnya memang
-    masih sehat. Setelahnya bukan lagi alarm palsu meski onset resmi belum
-    tercapai, karena degradasinya sudah benar-benar berjalan. Versi pertama
-    skrip ini menghitung semua yang mendahului onset sebagai alarm palsu dan
-    menghasilkan angka 65 %, yang mengukur kebenaran sebagai kesalahan.
+    Any alarm before that point is false, because the machine really is
+    healthy. After it, an alarm is no longer false even if the formal onset
+    has not been reached, because degradation is genuinely under way. The
+    first version of this script counted everything before onset as a false
+    alarm and reported 65%, which scored correct detections as mistakes.
     """
     raw = pd.read_csv(csv)
     summary = per_batch(raw)
@@ -117,10 +119,10 @@ def run_one(name: str, csv: Path, healthy_until: int | None) -> list[dict]:
 
     print(f"\n=== {name} ===")
     print(f"  batch                : {len(summary)}")
-    print(f"  fouling akhir        : {summary['fouling_wear'].iloc[-1]:.3f}")
-    print(f"  pemanasan awal       : {base_heat:.1f} s")
-    print(f"  pemanasan akhir      : {end_heat:.1f} s  ({end_heat / base_heat - 1:+.1%})")
-    print(f"  keluar spesifikasi   : {'batch ' + str(onset) if onset else 'tidak pernah'}")
+    print(f"  final fouling        : {summary['fouling_wear'].iloc[-1]:.3f}")
+    print(f"  heat-up at start     : {base_heat:.1f} s")
+    print(f"  heat-up at end       : {end_heat:.1f} s  ({end_heat / base_heat - 1:+.1%})")
+    print(f"  out of spec          : {'batch ' + str(onset) if onset else 'never'}")
 
     detectors = [
         EwmaControlChart(column="mean_current_mean"),
@@ -141,7 +143,7 @@ def run_one(name: str, csv: Path, healthy_until: int | None) -> list[dict]:
         alarm_batch = int(summary.index[first]) if first is not None else None
         lead = (onset - alarm_batch) if (onset and alarm_batch) else None
 
-        # Alarm palsu hanya dihitung selama mesin benar-benar sehat.
+        # False alarms only count while the machine is genuinely healthy.
         healthy_end = len(summary) if healthy_until is None else int(
             np.searchsorted(summary.index, healthy_until))
         healthy_flags = flags[:healthy_end] & scored[:healthy_end]
@@ -160,7 +162,7 @@ def run_one(name: str, csv: Path, healthy_until: int | None) -> list[dict]:
         })
         lead_txt = f"{lead:+d}" if lead is not None else "  -"
         print(f"  {d.name:<22} alarm @ {str(alarm_batch):>5}   lead {lead_txt:>5} batch"
-              f"   alarm palsu {int(healthy_flags.sum()):>3}/{n_healthy:<3} ({fa_rate:.1%})")
+              f"   false alarms {int(healthy_flags.sum()):>3}/{n_healthy:<3} ({fa_rate:.1%})")
 
     return results
 
@@ -168,15 +170,15 @@ def run_one(name: str, csv: Path, healthy_until: int | None) -> list[dict]:
 def main() -> None:
     data = HERE / "data"
     rows = []
-    # Servis dihentikan setelah batch 150 pada mesin pertama; mesin kedua
-    # diservis sepanjang studi dan tidak pernah menua.
+    # Servicing stops after batch 150 on the first machine; the second is
+    # serviced throughout the study and never ages.
     rows += run_one("degrading", data / "degrading.csv", healthy_until=150)
-    rows += run_one("serviced (kontrol)", data / "serviced.csv", healthy_until=None)
+    rows += run_one("serviced (control)", data / "serviced.csv", healthy_until=None)
 
     out = pd.DataFrame(rows)
     (HERE / "results").mkdir(exist_ok=True)
     out.to_csv(HERE / "results" / "fouling_leaderboard.csv", index=False)
-    print(f"\nditulis ke {HERE / 'results' / 'fouling_leaderboard.csv'}")
+    print(f"\nwritten to {HERE / 'results' / 'fouling_leaderboard.csv'}")
 
 
 if __name__ == "__main__":
