@@ -5,12 +5,16 @@ obj/
 *.suo
 .vs/
 
-# Compiled application ships as a GitHub Release, not in the tree
+# Compiled output; build from source with dotnet build
 *.exe
 *.dll
 *.pdb
 *.deps.json
 *.runtimeconfig.json
 
-# CSV mentah studi degradasi; dibuat ulang oleh --study
+# Raw CSVs from the degradation study; regenerated with --study
 experiments/data/*.csv
+
+# Python
+__pycache__/
+*.pyc
