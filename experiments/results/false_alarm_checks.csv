@@ -1,0 +1,22 @@
+check,condition,detector,runs,flagged_pct_median,flagged_pct_mean,runs_with_sustained_alarm
+service pattern,service every 10 batches,EWMA control chart,30,8.9,12.3,28
+service pattern,service every batch,EWMA control chart,30,15.3,18.0,28
+service pattern,service every 10 batches,rolling z-score,30,5.2,6.6,15
+service pattern,service every batch,rolling z-score,30,10.9,14.0,22
+service pattern,service every 10 batches,Isolation Forest,30,0.3,1.8,2
+service pattern,service every batch,Isolation Forest,30,0.8,3.0,4
+commissioning length,40 batches,EWMA control chart,30,25.2,28.8,28
+commissioning length,80 batches,EWMA control chart,30,9.0,13.1,24
+commissioning length,120 batches,EWMA control chart,30,9.2,10.4,21
+commissioning length,160 batches,EWMA control chart,30,6.5,8.9,19
+commissioning length,200 batches,EWMA control chart,30,4.8,6.7,18
+commissioning length,40 batches,rolling z-score,30,20.5,22.8,22
+commissioning length,80 batches,rolling z-score,30,5.0,6.5,13
+commissioning length,120 batches,rolling z-score,30,1.8,3.8,6
+commissioning length,160 batches,rolling z-score,30,0.8,2.3,4
+commissioning length,200 batches,rolling z-score,30,0.5,1.8,1
+commissioning length,40 batches,Isolation Forest,30,0.0,2.7,1
+commissioning length,80 batches,Isolation Forest,30,0.5,1.8,1
+commissioning length,120 batches,Isolation Forest,30,0.5,1.7,2
+commissioning length,160 batches,Isolation Forest,30,0.5,1.6,2
+commissioning length,200 batches,Isolation Forest,30,0.5,1.2,0

@@ -1,28 +1,37 @@
-"""Does a detector built for rotating machinery catch reactor fouling?
+"""Compare three anomaly detectors on simulated reactor fouling.
 
-The reactor models heat-exchanger fouling and agitator seal wear as linear
-functions of batch count. The `machine-health-monitor` project models bearing
-degradation as an exponential curve with a knee, and its detectors were tuned
-against that. The two models were written separately, months apart, with no
-knowledge of each other.
+Each replicate is a pair of simulated reactors, 400 batches each:
 
-That makes this an out-of-distribution test rather than a rehearsal. If the
-EWMA control chart still wins here, the earlier result was about the method
-and not about the simulation it was measured on.
+  degrading   serviced every 10 batches up to batch 150, then never again
+  serviced    serviced every 10 batches throughout, so it stays healthy
 
-What is reused from machine-health-monitor:
-  * the three detectors, unmodified
-  * `threshold_from_healthy`, so the alarm limit still comes from the
-    commissioning window only
-  * `_first_sustained`, so a single sample over the line is still not an alarm
+The simulator draws new sensor noise on every run, so the replicates are
+independent. The detectors and the alarm threshold come unmodified from
+machine-health-monitor.
 
-Lead time is computed here in batches rather than hours, because a batch
-process has no meaningful fixed sampling interval.
+Scoring rules
+-------------
+* An alarm is raised at the CONSECUTIVE-th flagged batch in a row. That is the
+  first moment an operator could know about it.
+* A detection counts only if its run of flagged batches starts after servicing
+  has stopped. A run that began earlier started on a healthy machine, so it is
+  reported as "in alarm before degradation" and gets no warning time.
+* Warning time is the out-of-specification batch minus the batch at which the
+  alarm was raised.
+* False alarms are measured on the serviced reactor, outside the commissioning
+  window that the threshold was taken from.
+
+Usage
+-----
+    python fouling_study.py --simulator PATH/TO/ReactorSimulator.exe
+    python fouling_study.py                # reuse the CSV files in data/
 """
 
 from __future__ import annotations
 
+import argparse
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,151 +43,143 @@ HERE = Path(__file__).resolve().parent
 MHM = Path(os.environ.get("MHM_PATH", HERE.parents[1] / "machine-health-monitor"))
 sys.path.insert(0, str(MHM))
 
-from mhm.detectors import (  # noqa: E402
-    EwmaControlChart,
-    IsolationForestDetector,
-    RollingZScore,
-    valid_mask,
-)
-from mhm.evaluate import _first_sustained, threshold_from_healthy  # noqa: E402
+from mhm.detectors import EwmaControlChart, IsolationForestDetector, RollingZScore  # noqa: E402
+from mhm.evaluate import threshold_from_healthy  # noqa: E402
 
-TRAIN_FRACTION = 0.20      # commissioning batches
-CONSECUTIVE = 6            # same as the original study
-OUT_OF_SPEC = 1.20         # +20% over baseline counts as out of spec
+BATCHES = 400
+SERVICE_EVERY = 10
+LAST_SERVICED = 150        # the service due before batch 151 is the first one missed
+TRAIN_FRACTION = 0.20      # commissioning window: batches 1 to 80
+CONSECUTIVE = 6            # flagged batches in a row before an alarm is raised
+OUT_OF_SPEC = 1.20         # heat-up time 20 % above the commissioning mean
+
+
+def simulate(simulator: Path, data: Path, replicates: int) -> None:
+    data.mkdir(parents=True, exist_ok=True)
+    for i in range(1, replicates + 1):
+        for kind, extra in (("degrading", ["--service-until", str(LAST_SERVICED)]), ("serviced", [])):
+            out = data / f"{kind}_{i:02d}.csv"
+            if not out.exists():
+                subprocess.run([str(simulator), "--study", str(out), "--batches", str(BATCHES),
+                                "--service-every", str(SERVICE_EVERY), *extra],
+                               check=True, stdout=subprocess.DEVNULL)
 
 
 def per_batch(df: pd.DataFrame) -> pd.DataFrame:
-    """Summarise each batch as one row.
-
-    The observations are what a plant operator sees: how long heating takes,
-    how long cooling takes, and how much current the agitator draws. None of
-    them reads the wear value directly.
-    """
+    """One row per batch, using only quantities an operator can read."""
     rows = []
     for batch, g in df.groupby("batch", sort=True):
-        heating = g[g["steam_pos_pct"] > 1.0]
-        cooling = g[g["cool_pos_pct"] > 1.0]
         holding = g[(g["rpm"] > 1.0) & (g["steam_pos_pct"] <= 1.0)]
-
         rows.append({
             "batch": int(batch),
-            "heat_seconds": float(len(heating)),
-            "cool_seconds": float(len(cooling)),
+            "heat_seconds": float((g["steam_pos_pct"] > 1.0).sum()),
+            "cool_seconds": float((g["cool_pos_pct"] > 1.0).sum()),
             "batch_seconds": float(len(g)),
             "mean_current": float(holding["agit_current_a"].mean()) if len(holding) else np.nan,
-            "peak_temp": float(g["temp_c"].max()),
-            "peak_press": float(g["press_bar"].max()),
-            # ground truth, used only for scoring
-            "fouling_wear": float(g["fouling_wear"].iloc[-1]),
-            "seal_wear": float(g["seal_wear"].iloc[-1]),
         })
     return pd.DataFrame(rows).set_index("batch")
 
 
-def features_of(summary: pd.DataFrame) -> pd.DataFrame:
-    """Columns the detectors see. The wear values are deliberately left out."""
-    f = summary[["heat_seconds", "cool_seconds", "batch_seconds", "mean_current"]].copy()
-    w = 12
-    minp = max(4, w // 3)
-    for c in list(f.columns):
-        f[f"{c}_mean"] = f[c].rolling(w, min_periods=minp).mean()
-        f[f"{c}_std"] = f[c].rolling(w, min_periods=minp).std()
+def features_of(summary: pd.DataFrame, window: int = 12) -> pd.DataFrame:
+    f = summary.copy()
+    for c in summary.columns:
+        f[f"{c}_mean"] = summary[c].rolling(window, min_periods=4).mean()
+        f[f"{c}_std"] = summary[c].rolling(window, min_periods=4).std()
     return f
 
 
-def onset_batch(summary: pd.DataFrame, train_n: int) -> int | None:
-    """First batch where heat-up stays out of spec for six batches.
-
-    The definition is operational rather than taken from the wear value: a
-    maintenance planner cannot measure scale thickness, only batches that
-    keep getting slower.
-    """
-    baseline = summary["heat_seconds"].iloc[:train_n].mean()
-    over = (summary["heat_seconds"] > baseline * OUT_OF_SPEC).to_numpy()
-    idx = _first_sustained(over, consecutive=CONSECUTIVE)
-    return None if idx is None else int(summary.index[idx])
+def sustained_runs(flags: np.ndarray, consecutive: int = CONSECUTIVE) -> list[tuple[int, int]]:
+    """(first, last) positions of every run of at least `consecutive` flags."""
+    edges = np.diff(np.concatenate(([0], flags.astype(int), [0])))
+    starts, ends = np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) - 1
+    return [(int(a), int(b)) for a, b in zip(starts, ends) if b - a + 1 >= consecutive]
 
 
-def run_one(name: str, csv: Path, healthy_until: int | None) -> list[dict]:
-    """`healthy_until` is the last batch before servicing stops.
+def score_flags(flags: np.ndarray, onset: int | None, last_healthy: int) -> dict:
+    """Score one degrading run. Position p holds batch p + 1."""
+    runs = [(a + 1, b + 1) for a, b in sustained_runs(flags)]
+    if any(a <= last_healthy < b for a, b in runs):
+        return {"outcome": "in alarm before degradation", "raised_batch": None, "warning_batches": None}
+    valid = [a for a, _ in runs if a > last_healthy]
+    if not valid or onset is None:
+        return {"outcome": "missed", "raised_batch": None, "warning_batches": None}
+    raised = valid[0] + CONSECUTIVE - 1
+    return {"outcome": "detected", "raised_batch": raised, "warning_batches": onset - raised}
 
-    Any alarm before that point is false, because the machine really is
-    healthy. After it, an alarm is no longer false even if the formal onset
-    has not been reached, because degradation is genuinely under way. The
-    first version of this script counted everything before onset as a false
-    alarm and reported 65%, which scored correct detections as mistakes.
-    """
-    raw = pd.read_csv(csv)
-    summary = per_batch(raw)
-    feats = features_of(summary)
-    train_n = int(len(summary) * TRAIN_FRACTION)
 
-    onset = onset_batch(summary, train_n) if healthy_until is not None else None
-    base_heat = summary["heat_seconds"].iloc[:train_n].mean()
-    end_heat = summary["heat_seconds"].iloc[-10:].mean()
+def flags_of(detector, feats: pd.DataFrame) -> np.ndarray:
+    scores = detector.fit_score(feats, train_fraction=TRAIN_FRACTION)
+    limit = threshold_from_healthy(scores, healthy_fraction=TRAIN_FRACTION)
+    return np.where(np.isnan(scores), -np.inf, scores) >= limit
 
-    print(f"\n=== {name} ===")
-    print(f"  batch                : {len(summary)}")
-    print(f"  final fouling        : {summary['fouling_wear'].iloc[-1]:.3f}")
-    print(f"  heat-up at start     : {base_heat:.1f} s")
-    print(f"  heat-up at end       : {end_heat:.1f} s  ({end_heat / base_heat - 1:+.1%})")
-    print(f"  out of spec          : {'batch ' + str(onset) if onset else 'never'}")
 
-    detectors = [
-        EwmaControlChart(column="mean_current_mean"),
-        RollingZScore(),
-        IsolationForestDetector(),
-    ]
+def detectors():
+    return [EwmaControlChart(column="mean_current_mean"), RollingZScore(), IsolationForestDetector()]
 
-    results = []
-    for d in detectors:
-        scores = d.fit_score(feats, train_fraction=TRAIN_FRACTION)
-        threshold = threshold_from_healthy(scores, healthy_fraction=TRAIN_FRACTION)
 
-        scored = ~np.isnan(scores)
-        flags = np.zeros(len(scores), dtype=bool)
-        flags[scored] = scores[scored] >= threshold
-        first = _first_sustained(flags, consecutive=CONSECUTIVE)
+def study(data: Path) -> pd.DataFrame:
+    train = int(BATCHES * TRAIN_FRACTION)
+    rows = []
+    for path in sorted(data.glob("degrading_*.csv")):
+        rep = path.stem.split("_")[1]
+        worn = per_batch(pd.read_csv(path))
+        healthy = per_batch(pd.read_csv(data / f"serviced_{rep}.csv"))
 
-        alarm_batch = int(summary.index[first]) if first is not None else None
-        lead = (onset - alarm_batch) if (onset and alarm_batch) else None
+        slow = (worn["heat_seconds"] > OUT_OF_SPEC * worn["heat_seconds"].iloc[:train].mean()).to_numpy()
+        runs = sustained_runs(slow)
+        onset = runs[0][0] + 1 if runs else None
 
-        # False alarms only count while the machine is genuinely healthy.
-        healthy_end = len(summary) if healthy_until is None else int(
-            np.searchsorted(summary.index, healthy_until))
-        healthy_flags = flags[:healthy_end] & scored[:healthy_end]
-        n_healthy = int(scored[:healthy_end].sum())
-        fa_rate = (int(healthy_flags.sum()) / n_healthy) if n_healthy else 0.0
+        for det in detectors():
+            result = score_flags(flags_of(det, features_of(worn)), onset, LAST_SERVICED)
+            after = flags_of(det, features_of(healthy))[train:]
+            rows.append({
+                "replicate": int(rep), "detector": det.name, "out_of_spec_batch": onset, **result,
+                "healthy_flagged_share": float(after.mean()),
+                "healthy_sustained_alarms": len(sustained_runs(after)),
+            })
+    return pd.DataFrame(rows)
 
-        results.append({
-            "machine": name,
-            "detector": d.name,
-            "alarm_batch": alarm_batch,
-            "onset_batch": onset,
-            "lead_batches": lead,
-            "false_alarms_healthy": int(healthy_flags.sum()),
-            "healthy_batches_scored": n_healthy,
-            "false_alarm_rate": fa_rate,
+
+def summarise(runs: pd.DataFrame) -> pd.DataFrame:
+    out = []
+    for name, g in runs.groupby("detector", sort=False):
+        w = g["warning_batches"].dropna().astype(float)
+        flagged = 100 * g["healthy_flagged_share"]
+        out.append({
+            "detector": name,
+            "replicates": len(g),
+            "detected": int((g["outcome"] == "detected").sum()),
+            "in_alarm_before_degradation": int((g["outcome"] == "in alarm before degradation").sum()),
+            "missed": int((g["outcome"] == "missed").sum()),
+            "warning_median": w.median(), "warning_min": w.min(), "warning_max": w.max(),
+            "healthy_flagged_pct_median": round(flagged.median(), 1),
+            "healthy_flagged_pct_min": round(flagged.min(), 1),
+            "healthy_flagged_pct_max": round(flagged.max(), 1),
+            "healthy_runs_with_sustained_alarm": int((g["healthy_sustained_alarms"] > 0).sum()),
+            "healthy_sustained_alarms_mean": round(g["healthy_sustained_alarms"].mean(), 2),
         })
-        lead_txt = f"{lead:+d}" if lead is not None else "  -"
-        print(f"  {d.name:<22} alarm @ {str(alarm_batch):>5}   lead {lead_txt:>5} batch"
-              f"   false alarms {int(healthy_flags.sum()):>3}/{n_healthy:<3} ({fa_rate:.1%})")
-
-    return results
+    return pd.DataFrame(out)
 
 
 def main() -> None:
-    data = HERE / "data"
-    rows = []
-    # Servicing stops after batch 150 on the first machine; the second is
-    # serviced throughout the study and never ages.
-    rows += run_one("degrading", data / "degrading.csv", healthy_until=150)
-    rows += run_one("serviced (control)", data / "serviced.csv", healthy_until=None)
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--simulator", type=Path, help="ReactorSimulator.exe, to generate missing runs")
+    ap.add_argument("--replicates", type=int, default=30)
+    ap.add_argument("--data", type=Path, default=HERE / "data")
+    args = ap.parse_args()
+    if args.simulator:
+        simulate(args.simulator, args.data, args.replicates)
+    if not any(args.data.glob("degrading_*.csv")):
+        ap.error(f"no runs in {args.data}; pass --simulator to generate them")
 
-    out = pd.DataFrame(rows)
+    runs = study(args.data)
+    table = summarise(runs)
     (HERE / "results").mkdir(exist_ok=True)
-    out.to_csv(HERE / "results" / "fouling_leaderboard.csv", index=False)
-    print(f"\nwritten to {HERE / 'results' / 'fouling_leaderboard.csv'}")
+    runs.to_csv(HERE / "results" / "fouling_runs.csv", index=False)
+    table.to_csv(HERE / "results" / "fouling_summary.csv", index=False)
+    first = runs.drop_duplicates("replicate")["out_of_spec_batch"]
+    print(f"out of specification: median batch {first.median():.0f}, range {first.min()} to {first.max()}")
+    print(table.T.to_string(header=False))
 
 
 if __name__ == "__main__":

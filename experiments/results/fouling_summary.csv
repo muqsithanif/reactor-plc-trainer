@@ -1,0 +1,4 @@
+detector,replicates,detected,in_alarm_before_degradation,missed,warning_median,warning_min,warning_max,healthy_flagged_pct_median,healthy_flagged_pct_min,healthy_flagged_pct_max,healthy_runs_with_sustained_alarm,healthy_sustained_alarms_mean
+EWMA control chart,30,23,7,0,118.0,106.0,127.0,8.9,0.0,38.1,28,2.5
+rolling z-score,30,29,1,0,120.0,106.0,130.0,5.2,0.0,21.2,15,0.93
+Isolation Forest,30,30,0,0,103.5,23.0,126.0,0.3,0.0,10.6,2,0.1

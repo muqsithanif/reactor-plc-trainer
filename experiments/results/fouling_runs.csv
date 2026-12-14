@@ -1,0 +1,91 @@
+replicate,detector,out_of_spec_batch,outcome,raised_batch,warning_batches,healthy_flagged_share,healthy_sustained_alarms
+1,EWMA control chart,267,detected,160.0,107.0,0.021875,1
+1,rolling z-score,267,detected,159.0,108.0,0.01875,0
+1,Isolation Forest,267,detected,180.0,87.0,0.0,0
+2,EWMA control chart,286,detected,159.0,127.0,0.075,2
+2,rolling z-score,286,detected,159.0,127.0,0.0,0
+2,Isolation Forest,286,detected,168.0,118.0,0.0,0
+3,EWMA control chart,280,in alarm before degradation,,,0.04375,1
+3,rolling z-score,280,detected,157.0,123.0,0.009375,0
+3,Isolation Forest,280,detected,170.0,110.0,0.00625,0
+4,EWMA control chart,282,detected,159.0,123.0,0.340625,8
+4,rolling z-score,282,detected,156.0,126.0,0.05,1
+4,Isolation Forest,282,detected,171.0,111.0,0.0,0
+5,EWMA control chart,288,detected,162.0,126.0,0.253125,5
+5,rolling z-score,288,detected,161.0,127.0,0.165625,3
+5,Isolation Forest,288,detected,174.0,114.0,0.10625,2
+6,EWMA control chart,273,in alarm before degradation,,,0.046875,1
+6,rolling z-score,273,detected,159.0,114.0,0.0,0
+6,Isolation Forest,273,detected,165.0,108.0,0.0,0
+7,EWMA control chart,283,in alarm before degradation,,,0.203125,3
+7,rolling z-score,283,detected,158.0,125.0,0.053125,1
+7,Isolation Forest,283,detected,179.0,104.0,0.0,0
+8,EWMA control chart,276,detected,160.0,116.0,0.38125,6
+8,rolling z-score,276,detected,160.0,116.0,0.2125,3
+8,Isolation Forest,276,detected,186.0,90.0,0.0875,1
+9,EWMA control chart,272,in alarm before degradation,,,0.071875,2
+9,rolling z-score,272,detected,157.0,115.0,0.015625,0
+9,Isolation Forest,272,detected,176.0,96.0,0.003125,0
+10,EWMA control chart,284,in alarm before degradation,,,0.19375,4
+10,rolling z-score,284,detected,162.0,122.0,0.059375,0
+10,Isolation Forest,284,detected,164.0,120.0,0.0125,0
+11,EWMA control chart,281,detected,163.0,118.0,0.24375,5
+11,rolling z-score,281,detected,163.0,118.0,0.15,2
+11,Isolation Forest,281,detected,178.0,103.0,0.003125,0
+12,EWMA control chart,281,detected,159.0,122.0,0.0,0
+12,rolling z-score,281,detected,161.0,120.0,0.1625,2
+12,Isolation Forest,281,detected,164.0,117.0,0.10625,0
+13,EWMA control chart,276,in alarm before degradation,,,0.01875,1
+13,rolling z-score,276,detected,161.0,115.0,0.0625,1
+13,Isolation Forest,276,detected,180.0,96.0,0.04375,0
+14,EWMA control chart,290,detected,163.0,127.0,0.203125,4
+14,rolling z-score,290,detected,160.0,130.0,0.0,0
+14,Isolation Forest,290,detected,164.0,126.0,0.0,0
+15,EWMA control chart,283,detected,161.0,122.0,0.296875,5
+15,rolling z-score,283,detected,161.0,122.0,0.1375,2
+15,Isolation Forest,283,detected,182.0,101.0,0.0125,0
+16,EWMA control chart,284,detected,160.0,124.0,0.1375,4
+16,rolling z-score,284,detected,161.0,123.0,0.06875,1
+16,Isolation Forest,284,detected,261.0,23.0,0.021875,0
+17,EWMA control chart,275,detected,158.0,117.0,0.053125,2
+17,rolling z-score,275,detected,163.0,112.0,0.046875,0
+17,Isolation Forest,275,detected,203.0,72.0,0.003125,0
+18,EWMA control chart,266,detected,159.0,107.0,0.0625,1
+18,rolling z-score,266,detected,159.0,107.0,0.009375,0
+18,Isolation Forest,266,detected,186.0,80.0,0.003125,0
+19,EWMA control chart,276,detected,159.0,117.0,0.046875,1
+19,rolling z-score,276,detected,159.0,117.0,0.13125,2
+19,Isolation Forest,276,detected,186.0,90.0,0.003125,0
+20,EWMA control chart,281,detected,163.0,118.0,0.09375,2
+20,rolling z-score,281,detected,161.0,120.0,0.1,0
+20,Isolation Forest,281,detected,221.0,60.0,0.03125,0
+21,EWMA control chart,273,detected,158.0,115.0,0.146875,3
+21,rolling z-score,273,detected,159.0,114.0,0.040625,1
+21,Isolation Forest,273,detected,180.0,93.0,0.003125,0
+22,EWMA control chart,277,detected,164.0,113.0,0.040625,1
+22,rolling z-score,277,detected,156.0,121.0,0.003125,0
+22,Isolation Forest,277,detected,167.0,110.0,0.0,0
+23,EWMA control chart,285,detected,162.0,123.0,0.084375,1
+23,rolling z-score,285,detected,161.0,124.0,0.1875,3
+23,Isolation Forest,285,detected,173.0,112.0,0.05625,0
+24,EWMA control chart,271,in alarm before degradation,,,0.09375,1
+24,rolling z-score,271,detected,160.0,111.0,0.015625,0
+24,Isolation Forest,271,detected,179.0,92.0,0.003125,0
+25,EWMA control chart,274,detected,159.0,115.0,0.071875,2
+25,rolling z-score,274,detected,158.0,116.0,0.0,0
+25,Isolation Forest,274,detected,158.0,116.0,0.0,0
+26,EWMA control chart,273,detected,160.0,113.0,0.021875,1
+26,rolling z-score,273,in alarm before degradation,,,0.00625,0
+26,Isolation Forest,273,detected,169.0,104.0,0.00625,0
+27,EWMA control chart,282,detected,161.0,121.0,0.1,2
+27,rolling z-score,282,detected,161.0,121.0,0.090625,2
+27,Isolation Forest,282,detected,177.0,105.0,0.00625,0
+28,EWMA control chart,266,detected,160.0,106.0,0.0,0
+28,rolling z-score,266,detected,160.0,106.0,0.0625,2
+28,Isolation Forest,266,detected,164.0,102.0,0.00625,0
+29,EWMA control chart,278,detected,159.0,119.0,0.184375,3
+29,rolling z-score,278,detected,157.0,121.0,0.10625,2
+29,Isolation Forest,278,detected,181.0,97.0,0.025,0
+30,EWMA control chart,273,detected,162.0,111.0,0.171875,3
+30,rolling z-score,273,detected,157.0,116.0,0.0125,0
+30,Isolation Forest,273,detected,165.0,108.0,0.003125,0

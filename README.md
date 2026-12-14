@@ -131,15 +131,15 @@ The reference program contains three documented faults for the student to correc
 
 ## 7. Degradation study
 
-Fouling and seal wear were used to test three anomaly detectors from a separate project, [machine-health-monitor](https://github.com/muqsithanif/machine-health-monitor), on data they had not been developed for. Two reactors were simulated for 400 batches each. One was no longer serviced after batch 150; the other was serviced every ten batches throughout.
+Fouling was used to test three anomaly detectors from a separate project, [machine-health-monitor](https://github.com/muqsithanif/machine-health-monitor), on data they had not been developed for. Two reactors were simulated for 400 batches each. One was no longer serviced after batch 150; the other was serviced every ten batches throughout. The pair was simulated 30 times.
 
-| Detector | Lead time before the process left specification | False alarms on the serviced reactor |
-|---|---:|---:|
-| EWMA control chart | 129 batches | 37.0 % |
-| Rolling z-score | 124 batches | 7.6 % |
-| Isolation Forest | 121 batches | 0.8 % |
+| Detector | Degradation detected | Median warning before the process left specification | Median share of healthy batches flagged |
+|---|---:|---:|---:|
+| EWMA control chart | 23 of 30 | 118 batches | 8.9 % |
+| Rolling z-score | 29 of 30 | 120 batches | 5.2 % |
+| Isolation Forest | 30 of 30 | 104 batches | 0.3 % |
 
-The lead times are similar, but the false alarms are not. Regular servicing makes the motor current rise and reset in a sawtooth pattern. The EWMA chart is designed to detect small persistent shifts and reports this pattern as a fault. The method and its limits are described in [experiments/README.md](experiments/README.md).
+Isolation Forest raised the fewest false alarms but usually warned later. In the runs not counted as detected, the detector was already in alarm before degradation began. These figures replace an earlier version based on a single run. The method, the corrections and the limits are described in [experiments/README.md](experiments/README.md).
 
 ## 8. Building and running
 
