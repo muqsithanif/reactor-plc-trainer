@@ -1,6 +1,6 @@
 # 📘 Panduan Membuat Logic PLC — untuk Pemula
 
-> Panduan ini tertanam di dalam aplikasi **Reactor PLC Trainer** (tombol *Panduan PLC*).
+> Panduan ini tertanam di dalam aplikasi **Reactor PLC Trainer** (tombol *PLC Guide*).
 > Versi Markdown ini disediakan agar bisa dibaca tanpa menjalankan aplikasinya.
 
 **Daftar isi**
@@ -71,7 +71,7 @@ PLC hanya mengenal 4 macam sinyal. Ingat dari sudut pandang PLC: "masuk" (input)
 - PLC BUKA kran pendingin (AO `TCV_03` = 100%).
 - PLC cek saklar level tinggi (DI `LSH_101`). Kalau ON → berhenti isi.
 
-Lihat semua sinyal lengkap di bab 4, atau tombol **▦ Tabel Tag** di jendela utama.
+Lihat semua sinyal lengkap di bab 4, atau tombol **Tag Table** di jendela utama.
 
 ---
 
@@ -220,7 +220,7 @@ Kembali ke langkah 1 bila tombol Start ditekan lagi.
 
 ### Kenapa reaksi bisa "lari" (runaway)?
 
-Reaksi kimia di sini **eksotermik**: makin panas → reaksi makin cepat → makin panas lagi. Kalau pendingin gagal, suhu & tekanan bisa meledak naik. Itu sebabnya selama fasa REAKSI pendingin harus **aktif menyeimbangkan**, bukan hanya menunggu.
+Reaksi kimia di sini **eksotermik**: makin panas → reaksi makin cepat → makin panas lagi. Kalau pendingin gagal, suhu & tekanan bisa meledak naik. Itu sebabnya selama fasa REAKSI pendingin harus **aktif menyeimbangkan**, bukan hanya menunggu. Catatan: di simulator ini panas reaksinya kecil (menaikkan suhu paling banyak sekitar 2 °C), jadi kenaikan suhu yang Anda lihat hampir seluruhnya berasal dari steam.
 
 > ⚠️ **Aturan emas:** tulis blok keamanan di **PALING ATAS** program, dijalankan tiap scan, **SEBELUM** logika resep. Saat kondisi aman lagi, resep boleh lanjut.
 
@@ -252,7 +252,7 @@ GVL (Global Variable List) = daftar semua nama tag (`TT_101`, `FV_01`, dst) yang
 4. Kolom **Data type** → ketik `INT` untuk tag AI/AO, atau `BOOL` untuk tag DI/DO.
 5. Tekan Enter, ulangi sampai semua **23 tag** selesai (6 AI, 3 AO, 10 DI, 4 DO).
 
-> 💡 Ambil daftar lengkapnya dari jendela utama simulator: klik tombol **⭳ Export Tag TXT**, lalu buka file `reactor_tags.txt` itu sebagai contekan nama & tipe.
+> 💡 Ambil daftar lengkapnya dari jendela utama simulator: klik tombol **Export Tag TXT**, lalu buka file `reactor_tags.txt` itu sebagai contekan nama & tipe.
 
 > ⚠️ Di dalam program (`SR_Main`), tag ditulis **TANPA** awalan — cukup `TT_101`, bukan `Application.GVL.TT_101`. Awalan itu hanya dipakai saat diakses dari **LUAR** project.
 
@@ -289,23 +289,23 @@ Setelah project + tag GVL siap (bab 7), Anda menjalankan PLC secara **SIMULASI**
 ### Langkah 2 — Klik CONNECT di aplikasi reactor
 
 1. Buka aplikasi ReactorSimulator (jendela P&ID).
-2. Di kotak KONEKSI (kanan atas): **Host = `127.0.0.1`**, **Port = `1217`**.
-3. Klik tombol **▶ CONNECT** (hijau).
+2. Di kotak PLC SIM ME CONNECTION (kanan atas): **Host = `127.0.0.1`**, **Port = `1217`**.
+3. Klik tombol **CONNECT** (hijau).
 4. Status berubah jadi **● Connected** dan judul atas jadi **● ONLINE (PLC)**. Angka "Cycle" harus bertambah terus — artinya data mengalir tiap ±200 ms.
 
-> ⚠️ Saat terhubung, panel KONTROL MANUAL otomatis **TERKUNCI (PLC LOCK)**. Sekarang PROGRAM PLC Anda yang menyetir reaktor, bukan lagi tombol/slider manual.
+> ⚠️ Saat terhubung, panel MANUAL CONTROL otomatis **TERKUNCI (PLC LOCK)**. Sekarang PROGRAM PLC Anda yang menyetir reaktor, bukan lagi tombol/slider manual.
 
 ### Langkah 3 — Pastikan data benar-benar mengalir (2 arah)
 
-1. Buka **▦ Tabel Tag**. Kolom Raw pada AI (`TT_101`, `LT_103`, …) harus bergerak — itu nilai yang DIKIRIM simulator ke PLC.
-2. Di Machine Expert (saat online), buka GVL. Nilai `TT_101`, `LT_103`, dst harus **SAMA** dengan yang tampil di Tabel Tag. Berarti arah **Sim → PLC** sudah benar.
+1. Buka **Tag Table**. Kolom Raw pada AI (`TT_101`, `LT_103`, …) harus bergerak — itu nilai yang DIKIRIM simulator ke PLC.
+2. Di Machine Expert (saat online), buka GVL. Nilai `TT_101`, `LT_103`, dst harus **SAMA** dengan yang tampil di Tag Table. Berarti arah **Sim → PLC** sudah benar.
 3. Coba tulis satu output di PLC, mis. set `TCV_02 := 12000` (force/write). Kran steam di P&ID harus ikut membuka ~50%. Berarti arah **PLC → Sim** juga benar.
 
 ### Kalau gagal terhubung — cek ini
 
 | Gejala | Penyebab |
 |---|---|
-| Log *"GAGAL konek"* | PLC belum RUN atau Simulation belum aktif. Ulangi Login + Start (F5) |
+| Log *"FAILED to connect"* | PLC belum RUN atau Simulation belum aktif. Ulangi Login + Start (F5) |
 | Port bukan 1217 | Pastikan `Online > Simulation` dicentang; port gateway simulasi default 1217 |
 | Log *"Write FAILED result=0x…"* | Nama tag di GVL tidak sama PERSIS dengan tag simulator (beda huruf besar/kecil atau underscore). Cocokkan dengan `reactor_tags.txt` |
 | Semua Raw AI = 0 / tak bergerak | Tag belum ada di GVL, atau PLC belum di-Login/RUN |
@@ -313,7 +313,7 @@ Setelah project + tag GVL siap (bab 7), Anda menjalankan PLC secara **SIMULASI**
 ### Urutan aman start / stop
 
 1. Machine Expert: Login + Start (RUN) **DAHULU**.
-2. ReactorSimulator: baru klik **▶ CONNECT**.
+2. ReactorSimulator: baru klik **CONNECT**.
 3. Selesai: klik CONNECT lagi (jadi DISCONNECT) **SEBELUM** Logout PLC di Machine Expert.
 
 > 💡 Fisika reaktor tetap berjalan walau OFFLINE. Jadi Anda boleh berlatih mode manual (bab 10) tanpa PLC, lalu sambungkan PLC saat siap menguji logic otomatis.
@@ -507,7 +507,7 @@ Ganti kontak pemicu & box perbandingan sesuai tabel ini (semua pakai `(S)` step 
 
 ## 10. Latihan pertama (mode manual)
 
-Sebelum menulis program, **rasakan dulu** reaktornya pakai tangan. Saat BELUM terhubung ke PLC (OFFLINE), panel "KONTROL MANUAL" di jendela utama aktif. Coba langkah ini:
+Sebelum menulis program, **rasakan dulu** reaktornya pakai tangan. Saat BELUM terhubung ke PLC (OFFLINE), panel "MANUAL CONTROL" di jendela utama aktif. Coba langkah ini:
 
 **Isi tangki**
 - Klik tombol `FV_01 Feed A` (jadi hijau). Lihat Level di trend naik.
@@ -515,21 +515,21 @@ Sebelum menulis program, **rasakan dulu** reaktornya pakai tangan. Saat BELUM te
 
 **Aduk**
 - Klik `M_Agit Motor`, lalu geser slider `AO_Agit` ke ±50%.
-- Perhatikan arus `IT_Agit` dan DO naik di Tabel Tag.
+- Perhatikan arus `IT_Agit` dan DO naik di Tag Table.
 
 **Panaskan**
 - Geser slider `TCV_02 Steam` ke 60–80%. Amati suhu (garis merah di trend) naik.
 - Perhatikan tekanan ikut naik saat panas.
 
 **Amati bahaya**
-- Terus panaskan. Saat suhu ≥95 °C, sensor `TSH_101` jadi ON di Tabel Tag.
+- Terus panaskan. Saat suhu ≥95 °C, sensor `TSH_101` jadi ON di Tag Table.
 - **Inilah momen di mana program PLC seharusnya bertindak otomatis.**
 
 **Dinginkan & buang**
 - Turunkan `TCV_02` ke 0, naikkan `TCV_03`. Setelah dingin, klik `DV_04 Drain`.
 - Level akan turun sampai kosong.
 
-> 💡 Buka tombol **▦ Tabel Tag** untuk melihat SEMUA angka & raw (4000–20000) bergerak live sambil Anda bermain. Ini cara terbaik memahami apa yang "dilihat" PLC.
+> 💡 Buka tombol **Tag Table** untuk melihat SEMUA angka & raw (4000–20000) bergerak live sambil Anda bermain. Ini cara terbaik memahami apa yang "dilihat" PLC.
 
 **Setelah paham manual, baru:**
 

@@ -105,12 +105,12 @@ Namespace ReactorSimulator
 		End Sub
 
 		Private Sub Loop_(host As String, port As Integer)
-			Me.Log(String.Concat(New String() { "Menghubungkan ke PLC SIM ME (CODESYS Gateway) ", host, ":", Conversions.ToString(port), " ..." }))
+			Me.Log(String.Concat(New String() { "Connecting to PLC SIM ME (CODESYS Gateway) ", host, ":", Conversions.ToString(port), " ..." }))
 			Me._engine = New MeSimGatewayEngine() With { .Host = host, .Port = port }
 			AddHandler Me._engine.LogMessage, AddressOf Me.OnEngineLog
 			Dim flag As Boolean = Not Me._engine.Connect(Me._varNames, Me._varIsBool)
 			If flag Then
-				Me.Log("GAGAL konek ke PLC SIM ME.")
+				Me.Log("FAILED to connect to PLC SIM ME.")
 				Me._running = False
 				RemoveHandler Me._engine.LogMessage, AddressOf Me.OnEngineLog
 				Try
@@ -128,7 +128,7 @@ Namespace ReactorSimulator
 				End If
 			Else
 				Me.SetConnected(True)
-				Me.Log("PLC SIM ME TERHUBUNG. " + Conversions.ToString(Me._varNames.Length) + " variabel disubscribe.")
+				Me.Log("PLC SIM ME CONNECTED. " + Conversions.ToString(Me._varNames.Length) + " variables subscribed.")
 				While Me._running
 					Try
 						Me.ExchangeOnce()
@@ -156,7 +156,7 @@ Namespace ReactorSimulator
 				End Try
 				Me._engine = Nothing
 				Me.SetConnected(False)
-				Me.Log("Link berhenti.")
+				Me.Log("Link stopped.")
 				Dim stoppedEvent2 As ReactorMeLink.StoppedEventHandler = Me.StoppedEvent
 				If stoppedEvent2 IsNot Nothing Then
 					stoppedEvent2()

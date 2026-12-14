@@ -96,6 +96,16 @@ Worth recording, because it is the exact failure mode this document warns about:
 
 `My/MyApplication.vb`, `My/MyComputer.vb`, and `My/MyProject.vb` are present and excluded from compilation. The VB compiler generates them, and `MyType=WindowsFormsWithCustomSubMain` in the project file asks it to generate the same ones the original build used. They are kept as a record of what the decompiler produced.
 
+## Changes since recovery
+
+The recovered version matched the original window. These later changes affect only the interface:
+
+- Labels, log messages and the exported tag list are in English. The beginner's guide is still in Indonesian.
+- In the process diagram, the instruments no longer overlap the steam valve, and pressure is shown in bar.
+- The trend uses the instrument ranges (0–150 °C, pH 0–14). With the earlier ranges of 20–95 °C and pH 3.5–7.5, high temperatures and low pH values were drawn outside the chart.
+
+The process model and the gateway protocol were not changed.
+
 ## What to do with this
 
 Treat it as an accurate record of what the application does, and as a working base to continue development from. It compiles, it runs, and it behaves like the original.

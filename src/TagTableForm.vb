@@ -20,7 +20,7 @@ Namespace ReactorSimulator
 			Me.C_CARD = Color.FromArgb(38, 48, 68)
 			Me.C_BORDER = Color.FromArgb(51, 65, 85)
 			Me.C_TEXT = Color.FromArgb(226, 232, 240)
-			Me.C_DIM = Color.FromArgb(100, 116, 139)
+			Me.C_DIM = Color.FromArgb(148, 163, 184)
 			Me.C_ACC = Color.FromArgb(56, 189, 248)
 			Me.C_GREEN = Color.FromArgb(34, 197, 94)
 			Me.C_RED = Color.FromArgb(239, 68, 68)
@@ -48,7 +48,7 @@ Namespace ReactorSimulator
 
 		Private Sub BuildUI()
 			Dim pnlHdr As Panel = New Panel() With { .Dock = DockStyle.Top, .Height = 34, .BackColor = Color.FromArgb(6, 8, 16) }
-			Dim lblTitle As Label = New Label() With { .Text = "▦  Tag Table — Register Map (direct PLC SIM ME)", .Font = New Font("Segoe UI", 10F, FontStyle.Bold), .ForeColor = Me.C_ACC, .AutoSize = True, .Location = New Point(12, 7) }
+			Dim lblTitle As Label = New Label() With { .Text = "Tag Table — PLC SIM ME", .Font = New Font("Segoe UI", 10F, FontStyle.Bold), .ForeColor = Me.C_ACC, .AutoSize = True, .Location = New Point(12, 7) }
 			Me._lblConn = New Label() With { .Text = "● Offline", .ForeColor = Me.C_DIM, .AutoSize = True, .Font = New Font("Segoe UI", 8F, FontStyle.Bold), .Location = New Point(430, 9) }
 			Dim btnClose As Button = New Button() With { .Text = "X", .Size = New Size(34, 32), .Dock = DockStyle.Right, .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(6, 8, 16), .ForeColor = Me.C_TEXT, .Font = New Font("Segoe UI", 9F, FontStyle.Bold) }
 			btnClose.FlatAppearance.BorderSize = 0
@@ -104,7 +104,7 @@ Namespace ReactorSimulator
 		Private Sub RefreshValues(sender As Object, e As EventArgs)
 			Dim link As ReactorMeLink = Me._getLink()
 			Dim connected As Boolean = link IsNot Nothing AndAlso link.IsConnected
-			Me._lblConn.Text = If(connected, "● Connected (PLC SIM ME)", "● Offline (nilai lokal)")
+			Me._lblConn.Text = If(connected, "● Connected (PLC SIM ME)", "● Offline (local values)")
 			Me._lblConn.ForeColor = If(connected, Me.C_GREEN, Me.C_DIM)
 			Dim num As Integer = Me._rowPoint.Count - 1
 			For i As Integer = 0 To num

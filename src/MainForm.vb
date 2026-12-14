@@ -24,7 +24,7 @@ Namespace ReactorSimulator
 			Me.C_PANEL = Color.FromArgb(30, 41, 59)
 			Me.C_BORDER = Color.FromArgb(51, 65, 85)
 			Me.C_TEXT = Color.FromArgb(226, 232, 240)
-			Me.C_DIM = Color.FromArgb(100, 116, 139)
+			Me.C_DIM = Color.FromArgb(148, 163, 184)
 			Me.C_ACC = Color.FromArgb(56, 189, 248)
 			Me.C_GREEN = Color.FromArgb(34, 197, 94)
 			Me.C_RED = Color.FromArgb(239, 68, 68)
@@ -40,7 +40,7 @@ Namespace ReactorSimulator
 			Me.MinimumSize = New Size(1000, 640)
 			Me.BackColor = Me.C_BG
 			Me.Font = New Font("Segoe UI", 8.5F)
-			Me.Text = "Chemical Reactor Simulator — PLC SIM ME (Direct)"
+			Me.Text = "Batch Reactor Simulator — PLC SIM ME"
 			Me.BuildUI()
 			Me._reactor.IsRunning = True
 			Me._simTimer = New Timer() With { .Interval = 70 }
@@ -80,9 +80,9 @@ Namespace ReactorSimulator
 
 		Private Sub BuildUI()
 			Dim pnlHdr As Panel = New Panel() With { .Dock = DockStyle.Top, .Height = 38, .BackColor = Color.FromArgb(6, 8, 16) }
-			Dim lblTitle As Label = New Label() With { .Text = "⚗  Chemical Reactor Simulator  —  CSTR Batch (PLC SIM ME)", .Font = New Font("Segoe UI", 11F, FontStyle.Bold), .ForeColor = Me.C_ACC, .AutoSize = True, .Location = New Point(12, 8) }
+			Dim lblTitle As Label = New Label() With { .Text = "Batch Reactor Simulator — PLC SIM ME", .Font = New Font("Segoe UI", 11F, FontStyle.Bold), .ForeColor = Me.C_ACC, .AutoSize = True, .Location = New Point(12, 8) }
 			Me._lblStatus = Me.MakeLabel("● OFFLINE", Me.C_DIM, 9F, FontStyle.Bold, -1, -1)
-			Me._lblStatus.Location = New Point(470, 11)
+			Me._lblStatus.Location = New Point(350, 11)
 			Dim btnMin As Button = New Button() With { .Text = "—", .Size = New Size(34, 36), .Dock = DockStyle.Right, .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(6, 8, 16), .ForeColor = Me.C_TEXT, .Font = New Font("Segoe UI", 9F) }
 			btnMin.FlatAppearance.BorderSize = 0
 			AddHandler btnMin.Click, Sub(s As Object, e As EventArgs)
@@ -122,13 +122,13 @@ Namespace ReactorSimulator
 			MyBase.Controls.Add(pnlHdr)
 			AddHandler MyBase.MouseDown, AddressOf Me.BeginDrag
 			Me.UpdateManualEnabled()
-			Me.LogLine("Siap. Klik CONNECT untuk hubungkan langsung ke PLC SIM ME (CODESYS Gateway).")
+			Me.LogLine("Ready. Click CONNECT to link directly to PLC SIM ME (CODESYS Gateway).")
 		End Sub
 
 		Private Function BuildSidebar() As Panel
 			Dim sb As Panel = New Panel() With { .Dock = DockStyle.Right, .Width = 336, .BackColor = Me.C_PANEL, .Padding = New Padding(0), .AutoScroll = True }
 			Dim y As Integer = 10
-			sb.Controls.Add(Me.SectionHdr("KONEKSI PLC SIM ME — CODESYS Gateway", 10, y))
+			sb.Controls.Add(Me.SectionHdr("PLC SIM ME CONNECTION — CODESYS Gateway", 10, y))
 			y += 20
 			sb.Controls.Add(Me.MakeLabel("Host", Me.C_DIM, 7.5F, FontStyle.Regular, 10, y + 3))
 			Me._txtHost = New TextBox() With { .Text = "127.0.0.1", .Location = New Point(48, y), .Size = New Size(130, 22), .BackColor = Me.C_BG, .ForeColor = Me.C_TEXT, .BorderStyle = BorderStyle.FixedSingle }
@@ -137,7 +137,7 @@ Namespace ReactorSimulator
 			Me._txtPort = New TextBox() With { .Text = "1217", .Location = New Point(222, y), .Size = New Size(54, 22), .BackColor = Me.C_BG, .ForeColor = Me.C_TEXT, .BorderStyle = BorderStyle.FixedSingle }
 			sb.Controls.Add(Me._txtPort)
 			y += 30
-			Me._btnConnect = Me.MakeButton("▶ CONNECT", Me.C_GREEN, 110, 26)
+			Me._btnConnect = Me.MakeButton("CONNECT", Me.C_GREEN, 110, 26)
 			Me._btnConnect.Location = New Point(10, y)
 			AddHandler Me._btnConnect.Click, AddressOf Me.OnConnectClick
 			sb.Controls.Add(Me._btnConnect)
@@ -147,21 +147,21 @@ Namespace ReactorSimulator
 			Me._lblCycle = Me.MakeLabel("Cycle: 0    Err: 0", Me.C_DIM, 7.5F, FontStyle.Regular, 10, y)
 			sb.Controls.Add(Me._lblCycle)
 			y += 24
-			Me._btnTagTable = Me.MakeButton("▦ Tabel Tag", Color.FromArgb(99, 102, 241), 150, 26)
+			Me._btnTagTable = Me.MakeButton("Tag Table", Color.FromArgb(99, 102, 241), 150, 26)
 			Me._btnTagTable.Location = New Point(10, y)
 			AddHandler Me._btnTagTable.Click, AddressOf Me.OnShowTagTable
 			sb.Controls.Add(Me._btnTagTable)
-			Me._btnExportTxt = Me.MakeButton("⭳ Export Tag TXT", Me.C_ACC, 160, 26)
+			Me._btnExportTxt = Me.MakeButton("Export Tag TXT", Me.C_ACC, 160, 26)
 			Me._btnExportTxt.Location = New Point(166, y)
 			AddHandler Me._btnExportTxt.Click, AddressOf Me.OnExportTagTxt
 			sb.Controls.Add(Me._btnExportTxt)
 			y += 30
-			Me._btnHelp = Me.MakeButton("📘 Panduan PLC (Pemula)", Me.C_PURPLE, 316, 26)
+			Me._btnHelp = Me.MakeButton("PLC Guide (Indonesian)", Me.C_PURPLE, 316, 26)
 			Me._btnHelp.Location = New Point(10, y)
 			AddHandler Me._btnHelp.Click, AddressOf Me.OnShowHelp
 			sb.Controls.Add(Me._btnHelp)
 			y += 36
-			sb.Controls.Add(Me.SectionHdr("KONTROL MANUAL (offline)", 10, y))
+			sb.Controls.Add(Me.SectionHdr("MANUAL CONTROL (offline)", 10, y))
 			Me._lblManMode = Me.MakeLabel("MANUAL", Me.C_GREEN, 7.5F, FontStyle.Bold, 210, y)
 			sb.Controls.Add(Me._lblManMode)
 			y += 22
@@ -212,21 +212,21 @@ Namespace ReactorSimulator
 			End Sub
 			sb.Controls.Add(Me._trkAgit)
 			y += 44
-			sb.Controls.Add(Me.MakeLabel("Nilai I/O lengkap → tombol ▦ Tabel Tag", Me.C_DIM, 7.5F, FontStyle.Italic, 10, y))
+			sb.Controls.Add(Me.MakeLabel("All I/O values → Tag Table button", Me.C_DIM, 7.5F, FontStyle.Italic, 10, y))
 			y += 22
 			sb.Controls.Add(Me.SectionHdr("MACHINE HEALTH", 10, y))
 			y += 20
-			Me._lblSeal = Me.MakeLabel("Seal Agitator: 100%", Me.C_GREEN, 7.5F, FontStyle.Regular, 14, y)
+			Me._lblSeal = Me.MakeLabel("Agitator Seal: 100%", Me.C_GREEN, 7.5F, FontStyle.Regular, 14, y)
 			sb.Controls.Add(Me._lblSeal)
 			y += 15
 			Me._lblFoul = Me.MakeLabel("HX Fouling: 100%", Me.C_GREEN, 7.5F, FontStyle.Regular, 14, y)
 			sb.Controls.Add(Me._lblFoul)
 			y += 20
-			Dim btnSvc As Button = Me.MakeButton("🔧 Servis Mesin", Color.FromArgb(13, 148, 136), 150, 24)
+			Dim btnSvc As Button = Me.MakeButton("Service Machine", Color.FromArgb(13, 148, 136), 150, 24)
 			btnSvc.Location = New Point(14, y)
 			AddHandler btnSvc.Click, Sub(s As Object, e As EventArgs)
 				Me._reactor.ServiceMachine()
-				Me.LogLine("Mesin diservis")
+				Me.LogLine("Machine serviced")
 			End Sub
 			sb.Controls.Add(btnSvc)
 			Return sb
@@ -249,7 +249,7 @@ Namespace ReactorSimulator
 				End Sub
 				AddHandler Me._link.ConnectionChanged, AddressOf Me.OnLinkConnChanged
 				AddHandler Me._link.Stopped, AddressOf Me.OnLinkStopped
-				Me._btnConnect.Text = "… CONNECTING"
+				Me._btnConnect.Text = "CONNECTING…"
 				Me._btnConnect.BackColor = Me.C_AMBER
 				Me._lblConn.Text = "● Connecting…"
 				Me._lblConn.ForeColor = Me.C_AMBER
@@ -261,7 +261,7 @@ Namespace ReactorSimulator
 			Dim flag As Boolean = Not MyBase.IsHandleCreated
 			If Not flag Then
 				MyBase.BeginInvoke(Sub()
-					Me._btnConnect.Text = "▶ CONNECT"
+					Me._btnConnect.Text = "CONNECT"
 					Me._btnConnect.BackColor = Me.C_GREEN
 					Me._lblConn.Text = "● Disconnected"
 					Me._lblConn.ForeColor = Me.C_DIM
@@ -289,7 +289,7 @@ Namespace ReactorSimulator
 						Me._lblConn.ForeColor = Me.C_DIM
 						Me._lblStatus.Text = "● OFFLINE"
 						Me._lblStatus.ForeColor = Me.C_DIM
-						Me._btnConnect.Text = "▶ CONNECT"
+						Me._btnConnect.Text = "CONNECT"
 						Me._btnConnect.BackColor = Me.C_GREEN
 					End If
 					Me.UpdateManualEnabled()
@@ -323,15 +323,15 @@ Namespace ReactorSimulator
 			Using dlg As SaveFileDialog = New SaveFileDialog()
 				dlg.Filter = "Text (*.txt)|*.txt"
 				dlg.FileName = "reactor_tags.txt"
-				dlg.Title = "Export Tag List (referensi program PLC)"
+				dlg.Title = "Export Tag List (PLC program reference)"
 				Dim flag As Boolean = dlg.ShowDialog(Me) = DialogResult.OK
 				If flag Then
 					Try
 						Dim map As ReactorRegisterMap = New ReactorRegisterMap()
 						map.SaveTagListTxt(dlg.FileName)
-						Me.LogLine("Tag list di-export: " + dlg.FileName)
+						Me.LogLine("Tag list exported: " + dlg.FileName)
 					Catch ex As Exception
-						Me.LogLine("Export TXT GAGAL: " + ex.Message)
+						Me.LogLine("TXT export FAILED: " + ex.Message)
 					End Try
 				End If
 			End Using
@@ -411,7 +411,7 @@ Namespace ReactorSimulator
 				Me.SyncSlider(Me._trkTcv3, r.CmdCoolPct)
 				Me.SyncSlider(Me._trkAgit, r.CmdAgitPct)
 			End If
-			Me._lblSeal.Text = "Seal Agitator: " + r.SealHealthPct.ToString("F0") + "%"
+			Me._lblSeal.Text = "Agitator Seal: " + r.SealHealthPct.ToString("F0") + "%"
 			Me._lblFoul.Text = "HX Fouling: " + r.FoulingHealthPct.ToString("F0") + "%"
 			Me._lblSeal.ForeColor = Me.HealthColor(r.SealHealthPct / 100.0)
 			Me._lblFoul.ForeColor = Me.HealthColor(r.FoulingHealthPct / 100.0)
@@ -462,6 +462,10 @@ Namespace ReactorSimulator
 			Dim flag As Boolean = rc.Width < 40 OrElse rc.Height < 40
 			If Not flag Then
 				g.SmoothingMode = SmoothingMode.AntiAlias
+				' The legend keeps the top strip to itself; the curves are drawn below it.
+				Const legendH As Integer = 20
+				rc = New Rectangle(0, 0, rc.Width, rc.Height - legendH - 2)
+				g.TranslateTransform(0F, CSng(legendH))
 				Dim row As Integer = 1
 				Do
 					Dim yy As Integer = CInt(Math.Round(CDbl((rc.Height * row)) / 5.0))
@@ -472,12 +476,13 @@ Namespace ReactorSimulator
 				Loop While row <= 4
 				Dim i As Integer = 300
 				Dim head As Integer = Me._reactor.TrendHead
-				Me.DrawTrendLine(g, rc, Me._reactor.TrendT, head, i, Me.C_RED, 20.0, 95.0, Me._reactor.TrendFilled)
-				Me.DrawTrendLine(g, rc, Me._reactor.TrendPH, head, i, Me.C_PURPLE, 3.5, 7.5, Me._reactor.TrendFilled)
+				Me.DrawTrendLine(g, rc, Me._reactor.TrendT, head, i, Me.C_RED, 0.0, ReactorModel.TEMP_MAX, Me._reactor.TrendFilled)
+				Me.DrawTrendLine(g, rc, Me._reactor.TrendPH, head, i, Me.C_PURPLE, 0.0, ReactorModel.PH_MAX, Me._reactor.TrendFilled)
 				Me.DrawTrendLine(g, rc, Me._reactor.TrendL, head, i, Me.C_ACC, 0.0, 100.0, Me._reactor.TrendFilled)
-				Me.DrawTrendLine(g, rc, Me._reactor.TrendDO, head, i, Me.C_CYAN, 0.0, 100.0, Me._reactor.TrendFilled)
-				Dim legendLbls As String() = New String() { "T°C", "pH", "Level%", "DO%" }
-				Dim legendCols As Color() = New Color() { Me.C_RED, Me.C_PURPLE, Me.C_ACC, Me.C_CYAN }
+				Me.DrawTrendLine(g, rc, Me._reactor.TrendDO, head, i, Me.C_GREEN, 0.0, 100.0, Me._reactor.TrendFilled)
+				g.ResetTransform()
+				Dim legendLbls As String() = New String() { "Temperature (0–150 °C)", "pH (0–14)", "Level (0–100 %)", "Dissolved oxygen (0–100 %)" }
+				Dim legendCols As Color() = New Color() { Me.C_RED, Me.C_PURPLE, Me.C_ACC, Me.C_GREEN }
 				Dim lx As Integer = 6
 				Dim ly As Integer = 4
 				Dim num As Integer = legendLbls.Length - 1

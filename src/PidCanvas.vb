@@ -13,7 +13,7 @@ Namespace ReactorSimulator
 			Me.C_PANEL = Color.FromArgb(30, 41, 59)
 			Me.C_BORDER = Color.FromArgb(51, 65, 85)
 			Me.C_TEXT = Color.FromArgb(226, 232, 240)
-			Me.C_DIM = Color.FromArgb(100, 116, 139)
+			Me.C_DIM = Color.FromArgb(148, 163, 184)
 			Me.C_MUTED = Color.FromArgb(71, 85, 105)
 			Me.C_ACC = Color.FromArgb(56, 189, 248)
 			Me.C_GREEN = Color.FromArgb(34, 197, 94)
@@ -125,15 +125,15 @@ Namespace ReactorSimulator
 			Me.Vessel(g, 165F, 80F, 90F, 116F, L, T)
 			Me.DrawBubbles(g, L)
 			Me.Agitator(g, 210F, 42F, 165F, Me._agitAngle)
-			Me.FeedTank(g, 18F, 40F, 40F, 38F, "Reaktan A", Me.C_GREEN)
-			Me.FeedTank(g, 416F, 22F, 44F, 38F, "Reaktan B", Me.C_BLUE3)
+			Me.FeedTank(g, 18F, 40F, 40F, 38F, "Reactant A", Me.C_GREEN)
+			Me.FeedTank(g, 416F, 22F, 44F, 38F, "Reactant B", Me.C_BLUE3)
 			Me.ValveH(g, 108F, 58F, feedA, "FV-01")
 			Me.ValveH(g, 338F, 44F, feedB, "FV-05")
 			Me.ValveH(g, 92F, 205F, steam, "TCV-02")
 			Me.ValveH(g, 425F, 96F, cool, "TCV-03")
 			Me.ValveV(g, 210F, 224F, drain, "DV-04")
-			Me.DrawTagCenter(g, 92F, 224F, r.PosSteam.ToString("F0") + "%", Me.C_ORANGE, 6F, FontStyle.Bold)
-			Me.DrawTagCenter(g, 425F, 116F, r.PosCool.ToString("F0") + "%", Me.C_ACC, 6F, FontStyle.Bold)
+			Me.DrawTagCenter(g, 92F, 224F, r.PosSteam.ToString("F0") + " %", Me.C_ORANGE, 6F, FontStyle.Bold)
+			Me.DrawTagCenter(g, 425F, 116F, r.PosCool.ToString("F0") + " %", Me.C_ACC, 6F, FontStyle.Bold)
 			Dim fpts As PointF() = New PointF() { PidCanvas.P(198F, 250F), PidCanvas.P(222F, 250F), PidCanvas.P(214F, 264F), PidCanvas.P(206F, 264F) }
 			Using br As SolidBrush = New SolidBrush(Color.FromArgb(15, 23, 42))
 				g.FillPolygon(br, fpts)
@@ -141,16 +141,16 @@ Namespace ReactorSimulator
 			Using pn As Pen = New Pen(Me.C_DIM, 1F)
 				g.DrawPolygon(pn, fpts)
 			End Using
-			Me.DrawTag(g, 228F, 252F, "Produk", Me.C_DIM, 6.5F, FontStyle.Regular)
-			Me.IsaBubble(g, 300F, 118F, 255F, 118F, "TT", "101", T.ToString("F0") + "°C", Me.C_RED, True)
-			Me.IsaBubble(g, 300F, 158F, 255F, 158F, "PT", "102", pBar.ToString("F1") + "b", Me.C_AMBER, True)
-			Me.IsaBubble(g, 100F, 104F, 165F, 104F, "LT", "103", L.ToString("F0") + "%", Me.C_ACC, False)
-			Me.IsaBubble(g, 100F, 142F, 165F, 142F, "AT", "pH", pHVal.ToString("F1"), Me.C_PURPLE, False)
-			Me.IsaBubble(g, 100F, 180F, 165F, 180F, "AT", "DO", doVal.ToString("F0") + "%", Me.C_CYAN, False)
-			Me.DrawTag(g, 26F, 218F, "⮕ Steam", Me.C_ORANGE, 7F, FontStyle.Regular)
-			Me.DrawTag(g, 446F, 88F, "Cooling ⮕", Me.C_ACC, 7F, FontStyle.Regular)
-			Me.DrawTagCenter(g, 210F, 272F, If(run, ("● " + r.PhaseName), "● IDLE"), Me.PhaseCol(curPhase), 7.5F, FontStyle.Bold)
-			Me.DrawTag(g, 6F, 6F, "BATCH REACTOR P&ID", Me.C_MUTED, 7F, FontStyle.Bold)
+			Me.DrawTag(g, 228F, 252F, "Product", Me.C_DIM, 6.5F, FontStyle.Regular)
+			Me.IsaBubble(g, 300F, 124F, 255F, 124F, "TT", "101", T.ToString("F0") + " °C", Me.C_RED, True)
+			Me.IsaBubble(g, 300F, 160F, 255F, 160F, "PT", "102", pBar.ToString("F1") + " bar", Me.C_AMBER, True)
+			Me.IsaBubble(g, 100F, 96F, 165F, 96F, "LT", "103", L.ToString("F0") + " %", Me.C_ACC, False)
+			Me.IsaBubble(g, 100F, 128F, 165F, 128F, "AT", "pH", pHVal.ToString("F1"), Me.C_PURPLE, False)
+			Me.IsaBubble(g, 100F, 160F, 165F, 160F, "AT", "DO", doVal.ToString("F0") + " %", Me.C_GREEN, False)
+			Me.DrawTag(g, 20F, 189F, "Steam", Me.C_ORANGE, 7F, FontStyle.Regular)
+			Me.DrawTag(g, 438F, 80F, "Cooling water", Me.C_ACC, 7F, FontStyle.Regular)
+			Me.DrawTagCenter(g, 210F, 272F, "Phase: " + If(run, r.PhaseName, "IDLE"), Me.PhaseCol(curPhase), 7.5F, FontStyle.Bold)
+			Me.DrawTag(g, 6F, 6F, "PROCESS AND INSTRUMENTATION DIAGRAM", Me.C_MUTED, 7F, FontStyle.Bold)
 		End Sub
 
 		Private Shared Function P(x As Single, y As Single) As PointF
@@ -237,7 +237,7 @@ Namespace ReactorSimulator
 			End Using
 			Using f As Font = New Font("Segoe UI", 7.5F, FontStyle.Bold)
 				Using br3 As SolidBrush = New SolidBrush(Color.FromArgb(148, 163, 184))
-					g.DrawString("M", f, br3, cx - g.MeasureString("M", f).Width / 2F, mTop + 4F)
+					g.DrawString("M", f, br3, cx - g.MeasureString("M", f).Width / 2F, mTop + 1.5F)
 				End Using
 			End Using
 			Using br4 As SolidBrush = New SolidBrush(Me.C_BORDER)
@@ -310,7 +310,7 @@ Namespace ReactorSimulator
 			Using pn2 As Pen = New Pen(col, 1F)
 				g.DrawRectangle(pn2, x, y, w, h)
 			End Using
-			Me.DrawTag(g, x + 2F, y - 13F, lbl, Me.C_DIM, 6.5F, FontStyle.Regular)
+			Me.DrawTagCenter(g, x + w / 2F, y - 13F, lbl, Me.C_DIM, 6.5F, FontStyle.Regular)
 			Dim cx As Single = x + w / 2F
 			Dim pts As PointF() = New PointF() { PidCanvas.P(cx - 8F, y + 12F), PidCanvas.P(cx + 8F, y + 12F), PidCanvas.P(cx, y + 28F) }
 			Using br2 As SolidBrush = New SolidBrush(Color.FromArgb(40, CInt(col.R), CInt(col.G), CInt(col.B)))
@@ -342,7 +342,7 @@ Namespace ReactorSimulator
 				g.DrawPolygon(pn3, L)
 				g.DrawPolygon(pn3, R)
 			End Using
-			Me.DrawTag(g, cx - 16F, cy + 10F, tag, Me.C_DIM, 6F, FontStyle.Regular)
+			Me.DrawTagCenter(g, cx, cy + 8F, tag, Me.C_DIM, 6F, FontStyle.Regular)
 		End Sub
 
 		Private Sub ValveV(g As Graphics, cx As Single, cy As Single, isOpen As Boolean, tag As String)
@@ -366,7 +366,7 @@ Namespace ReactorSimulator
 				g.DrawPolygon(pn3, T)
 				g.DrawPolygon(pn3, B)
 			End Using
-			Me.DrawTag(g, cx - 12F, cy + 12F, tag, Me.C_DIM, 6F, FontStyle.Regular)
+			Me.DrawTag(g, cx - 38F, cy - 5F, tag, Me.C_DIM, 6F, FontStyle.Regular)
 		End Sub
 
 		Private Sub IsaBubble(g As Graphics, cx As Single, cy As Single, sx As Single, sy As Single, tag As String, num As String, value As String, col As Color, valueRight As Boolean)
@@ -384,15 +384,15 @@ Namespace ReactorSimulator
 			Using pn3 As Pen = New Pen(Color.FromArgb(71, 85, 105), 0.6F)
 				g.DrawLine(pn3, cx - 10F, cy, cx + 10F, cy)
 			End Using
-			Using f As Font = New Font("Segoe UI", 7F, FontStyle.Bold)
+			Using f As Font = New Font("Segoe UI", 6F, FontStyle.Bold)
 				Using br2 As SolidBrush = New SolidBrush(Color.FromArgb(203, 213, 225))
 					Dim sz As SizeF = g.MeasureString(tag, f)
-					g.DrawString(tag, f, br2, cx - sz.Width / 2F, cy - sz.Height - 0.5F)
+					g.DrawString(tag, f, br2, cx - sz.Width / 2F, cy - sz.Height + 0.5F)
 				End Using
 			End Using
 			Using f2 As Font = New Font("Segoe UI", 5.5F)
 				Using br3 As SolidBrush = New SolidBrush(Me.C_DIM)
-					g.DrawString(num, f2, br3, cx - g.MeasureString(num, f2).Width / 2F, cy + 3F)
+					g.DrawString(num, f2, br3, cx - g.MeasureString(num, f2).Width / 2F, cy)
 				End Using
 			End Using
 			Using f3 As Font = New Font("Consolas", 8.5F, FontStyle.Bold)

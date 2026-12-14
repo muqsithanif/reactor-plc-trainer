@@ -87,7 +87,7 @@ Namespace ReactorSimulator
 			doc.source = "ReactorSimulator"
 			doc.version = "1.0"
 			doc.generated = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
-			doc.description = "CSTR Batch Reactor — Register Map (4000–20000 scaling)"
+			doc.description = "Batch Reactor — Register Map (4000–20000 scaling)"
 			doc.raw_min = 4000
 			doc.raw_max = 20000
 			Try
@@ -130,10 +130,10 @@ Namespace ReactorSimulator
 			Dim sb As StringBuilder = New StringBuilder()
 			Dim bar As String = New String("="c, 92)
 			sb.AppendLine(bar)
-			sb.AppendLine(" CSTR BATCH REACTOR — TAG LIST (referensi pembuatan program PLC)")
+			sb.AppendLine(" BATCH REACTOR — TAG LIST (PLC program reference)")
 			sb.AppendLine(" Generated  : " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))
-			sb.AppendLine(String.Concat(New String() { " Skala AI/AO: raw ", Conversions.ToString(4000), " (0%) .. ", Conversions.ToString(20000), " (100%)" }))
-			sb.AppendLine(" Koneksi    : CODESYS Gateway  →  Application.GVL.<Tag>")
+			sb.AppendLine(String.Concat(New String() { " AI/AO scale: raw ", Conversions.ToString(4000), " (0%) .. ", Conversions.ToString(20000), " (100%)" }))
+			sb.AppendLine(" Connection : CODESYS Gateway  →  Application.GVL.<Tag>")
 			sb.AppendLine(bar)
 			sb.AppendLine()
 			Me.AppendAnalogSection(sb, IoCategory.AnalogIn, String.Concat(New String() { "AI — ANALOG INPUT   (Simulator -> PLC, INT ", Conversions.ToString(4000), "-", Conversions.ToString(20000), ")" }))

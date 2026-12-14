@@ -1,8 +1,8 @@
 ============================================================================================
- CSTR BATCH REACTOR — TAG LIST (referensi pembuatan program PLC)
+ BATCH REACTOR — TAG LIST (PLC program reference)
  Generated  : 2026-08-16 14:18:28
- Skala AI/AO: raw 4000 (0%) .. 20000 (100%)
- Koneksi    : CODESYS Gateway  →  Application.GVL.<Tag>
+ AI/AO scale: raw 4000 (0%) .. 20000 (100%)
+ Connection : CODESYS Gateway  →  Application.GVL.<Tag>
 ============================================================================================
 
 --------------------------------------------------------------------------------------------
